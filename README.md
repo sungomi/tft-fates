@@ -90,4 +90,4 @@ python3 -m http.server 8080
 
 **sungomi** · [github.com/sungomi](https://github.com/sungomi)
 
-라이선스: [MIT License](LICENSE) (코드에만 적용, 게임 이름·챔피언 이름은 Riot Games의 상표)
+라이선스: [MIT License](LICENSE) (코드에만 적용, 게임 이름·챔피언 이름은 Riot Games의 상표 — [NOTICE](NOTICE) 참고)
