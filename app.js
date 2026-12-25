@@ -51,15 +51,23 @@ const LEVEL_EXP = {
   9: 999
 };
 
+const CHOSEN_STAT_PROFILES = {
+  hp: { label: "체력 +400", hp: 400, ad: 0, ap: 0, manaReduction: 0 },
+  ap: { label: "주문력 +30", hp: 0, ad: 0, ap: 30, manaReduction: 0 },
+  ad: { label: "공격력 +25", hp: 0, ad: 25, ap: 0, manaReduction: 0 },
+  mana: { label: "마나 소모 -25%", hp: 0, ad: 0, ap: 0, manaReduction: 0.25 }
+};
+
 const TRAITS = {
   cultist: {
     name: "광신도",
     enName: "Cultist",
     icon: "👁️",
-    desc: "아군의 총 체력이 감소하면 광신도들의 군주 '갈리오'가 하늘에서 소환되어 전장을 강타합니다.",
+    desc: "아군의 총 체력이 50% 이하로 감소하면 광신도들의 군주 '갈리오'가 하늘에서 소환되어 전장을 강타합니다.",
     thresholds: [
       { count: 3, effect: "폭군 갈리오 소환 (체력 1400, 광역 기절 1.5초)" },
-      { count: 6, effect: "마왕 갈리오 소환 (체력 2800, 강력한 광역 강타 & 기절 2.5초)" }
+      { count: 6, effect: "마왕 갈리오 소환 (체력 2800, 광역 강타 & 기절 2.5초)" },
+      { count: 9, effect: "지배자 갈리오 소환 (체력 4800, 전장 초토화 강타 & 기절 3초)" }
     ]
   },
   moonlight: {
@@ -77,7 +85,8 @@ const TRAITS = {
     icon: "🎲",
     desc: "전투에서 승리할 때마다 보너스 골드 구체를 획득합니다. 패배할 때마다 행운 스택이 쌓이며, 연패를 끊고 승리하면 대박 잭팟 보상이 터집니다!",
     thresholds: [
-      { count: 3, effect: "승리 시 보너스 골드 및 연패 보상 잭팟" }
+      { count: 3, effect: "승리 시 보너스 골드 및 연패 보상 잭팟" },
+      { count: 6, effect: "승리 시 대박 골드 & 희귀 아이템 추가 드롭" }
     ]
   },
   warlord: {
@@ -107,9 +116,9 @@ const TRAITS = {
     icon: "✨",
     desc: "6회 공격하거나 체력이 50% 이하가 되면 모든 군중 제어 효과를 해제하고, 받는 피해 50% 감소 및 고정 피해를 입힙니다.",
     thresholds: [
-      { count: 2, effect: "4초 동안 신성 상태 지속" },
-      { count: 4, effect: "7초 동안 신성 상태 지속" },
-      { count: 6, effect: "10초 동안 신성 상태 지속" }
+      { count: 2, effect: "4초 동안 신성 승천 상태 지속" },
+      { count: 4, effect: "7초 동안 신성 승천 상태 지속" },
+      { count: 6, effect: "10초 동안 신성 승천 상태 지속" }
     ]
   },
   theBoss: {
@@ -120,16 +129,101 @@ const TRAITS = {
     thresholds: [
       { count: 1, effect: "체력 40% 이하 시 윗몸일으키기로 풀피 회복 & 고정 피해 복귀" }
     ]
+  },
+  spirit: {
+    name: "영혼",
+    enName: "Spirit",
+    icon: "🌸",
+    desc: "영혼 챔피언이 전투에서 처음 스킬을 시전하면, 모든 아군의 공격 속도가 영혼의 꽃 기운으로 대폭 증가합니다.",
+    thresholds: [
+      { count: 2, effect: "모든 아군 공격 속도 +20% (최초 스킬 시전 시)" },
+      { count: 4, effect: "모든 아군 공격 속도 +40% (최초 스킬 시전 시)" }
+    ]
+  },
+  elderwood: {
+    name: "나무정령",
+    enName: "Elderwood",
+    icon: "🌿",
+    desc: "전투 중 2초마다 모든 나무정령 챔피언이 성장하여 방어력, 마법 저항력, 공격력, 주문력이 중첩 증가합니다 (최대 5회).",
+    thresholds: [
+      { count: 3, effect: "2초마다 방어력/마저 +15, 공격력/주문력 +5" },
+      { count: 6, effect: "2초마다 방어력/마저 +30, 공격력/주문력 +12" }
+    ]
+  },
+  dusk: {
+    name: "황혼",
+    enName: "Dusk",
+    icon: "🌆",
+    desc: "황혼의 기운이 모든 아군의 주문력을 증가시키며, 황혼 챔피언은 추가 주문력을 얻습니다.",
+    thresholds: [
+      { count: 2, effect: "모든 아군 주문력 +20" },
+      { count: 4, effect: "모든 아군 주문력 +20, 황혼 챔피언 추가 +50" },
+      { count: 6, effect: "모든 아군 주문력 +40, 황혼 챔피언 추가 +80" }
+    ]
+  },
+  assassin: {
+    name: "암살자",
+    enName: "Assassin",
+    icon: "🗡️",
+    desc: "전투 시작 시 적 후방으로 도약합니다. 암살자의 스킬에 치명타가 적용되며 추가 치명타 확률과 치명타 피해를 얻습니다.",
+    thresholds: [
+      { count: 2, effect: "치명타 확률 +15%, 치명타 피해 +30%" },
+      { count: 4, effect: "치명타 확률 +30%, 치명타 피해 +60%" },
+      { count: 6, effect: "치명타 확률 +50%, 치명타 피해 +90%" }
+    ]
+  },
+  mage: {
+    name: "요술사",
+    enName: "Mage",
+    icon: "🔮",
+    desc: "요술사는 스킬을 2회 연속 시전하며 총 주문력이 조정됩니다.",
+    thresholds: [
+      { count: 3, effect: "스킬 2회 시전 (주문력 85% 적용)" },
+      { count: 6, effect: "스킬 2회 시전 (주문력 125% 적용)" }
+    ]
+  },
+  vanguard: {
+    name: "선봉대",
+    enName: "Vanguard",
+    icon: "🛡️",
+    desc: "선봉대 챔피언은 대폭 증가한 방어력을 얻습니다.",
+    thresholds: [
+      { count: 2, effect: "방어력 +100" },
+      { count: 4, effect: "방어력 +250" },
+      { count: 6, effect: "방어력 +500" }
+    ]
+  },
+  brawler: {
+    name: "싸움꾼",
+    enName: "Brawler",
+    icon: "🥊",
+    desc: "싸움꾼 챔피언은 막대한 추가 최대 체력을 얻습니다.",
+    thresholds: [
+      { count: 2, effect: "최대 체력 +400" },
+      { count: 4, effect: "최대 체력 +800" },
+      { count: 6, effect: "최대 체력 +1400" }
+    ]
+  },
+  sharpshooter: {
+    name: "명사수",
+    enName: "Sharpshooter",
+    icon: "🎯",
+    desc: "명사수의 기본 공격이 주변 적에게 도탄되어 추가 피해를 입힙니다.",
+    thresholds: [
+      { count: 2, effect: "주변 적 1명에게 45% 피해로 도탄" },
+      { count: 4, effect: "주변 적 2명에게 65% 피해로 도탄" }
+    ]
   }
 };
 
 const CHAMPIONS = [
-  // 1코스트
+  // ================= 1코스트 (9명) =================
   {
     id: "yasuo",
     name: "야스오",
     cost: 1,
     traits: ["duelist"],
+    chosenBonus: "ad",
     icon: "🌪️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Yasuo.png",
     color: "#6b8af7",
@@ -141,7 +235,7 @@ const CHAMPIONS = [
     range: 1,
     armor: 30,
     skillName: "강철 폭풍",
-    skillDesc: "대상에게 180/200/220%의 물리 피해를 입히는 검기를 발사합니다.",
+    skillDesc: "대상에게 180/210/240%의 물리 피해를 입히는 검기를 발사합니다.",
     skill: (caster, target, battle) => {
       battle.dealDamage(caster, target, caster.ad * (1.8 + caster.star * 0.3), "physical");
       battle.spawnEffect(target.x, target.y, "🌪️", 600);
@@ -152,7 +246,8 @@ const CHAMPIONS = [
     id: "diana",
     name: "다이애나",
     cost: 1,
-    traits: ["moonlight"],
+    traits: ["moonlight", "assassin"],
+    chosenBonus: "ap",
     icon: "🌙",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Diana.png",
     color: "#a0b2d6",
@@ -168,6 +263,7 @@ const CHAMPIONS = [
     skill: (caster, target, battle) => {
       const shieldAmount = 200 * caster.star;
       caster.shield += shieldAmount;
+      if (battle.recordShield) battle.recordShield(caster, shieldAmount);
       battle.spawnEffect(caster.x, caster.y, "🛡️", 800);
       battle.dealDamage(caster, target, 90 * caster.star, "magic");
       battle.audio.playSkillSound("shield");
@@ -177,7 +273,8 @@ const CHAMPIONS = [
     id: "tf",
     name: "트위스티드 페이트",
     cost: 1,
-    traits: ["cultist"],
+    traits: ["cultist", "mage"],
+    chosenBonus: "ap",
     icon: "🃏",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/TwistedFate.png",
     color: "#9c27b0",
@@ -203,7 +300,8 @@ const CHAMPIONS = [
     id: "garen",
     name: "가렌",
     cost: 1,
-    traits: ["warlord"],
+    traits: ["warlord", "vanguard"],
+    chosenBonus: "hp",
     icon: "🗡️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Garen.png",
     color: "#4caf50",
@@ -213,9 +311,9 @@ const CHAMPIONS = [
     ad: 50,
     as: 0.6,
     range: 1,
-    armor: 40,
+    armor: 45,
     skillName: "심판",
-    skillDesc: "칼을 들고 회전하며 마법 피해 감소 효과를 얻고 주변 모든 적에게 지속 마법 피해를 입힙니다.",
+    skillDesc: "칼을 들고 회전하며 주변 모든 적에게 지속 마법 피해를 입힙니다.",
     skill: (caster, target, battle) => {
       const enemies = battle.getEnemiesInRange(caster, 1.8, 4);
       enemies.forEach(e => {
@@ -230,6 +328,7 @@ const CHAMPIONS = [
     name: "리산드라",
     cost: 1,
     traits: ["moonlight"],
+    chosenBonus: "ap",
     icon: "❄️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Lissandra.png",
     color: "#4dd0e1",
@@ -251,13 +350,117 @@ const CHAMPIONS = [
       battle.audio.playSkillSound("frost");
     }
   },
+  {
+    id: "elise",
+    name: "엘리스",
+    cost: 1,
+    traits: ["cultist"],
+    chosenBonus: "hp",
+    icon: "🕷️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Elise.png",
+    color: "#be123c",
+    hp: 600,
+    maxMana: 75,
+    startMana: 0,
+    ad: 45,
+    as: 0.65,
+    range: 2,
+    armor: 35,
+    skillName: "거미 형태",
+    skillDesc: "거미로 변신해 최대 체력을 대폭 늘리고 기본 공격 시 체력을 회복합니다.",
+    skill: (caster, target, battle) => {
+      const bonusHp = Math.round(caster.maxHp * (0.35 + caster.star * 0.08));
+      caster.maxHp += bonusHp;
+      caster.hp = Math.min(caster.maxHp, caster.hp + bonusHp);
+      caster.lifesteal = Math.max(caster.lifesteal || 0, 0.35);
+      if (battle.recordHeal) battle.recordHeal(caster, bonusHp);
+      battle.spawnEffect(caster.x, caster.y, "🕷️", 700);
+      battle.audio.playSkillSound("burst");
+    }
+  },
+  {
+    id: "maokai",
+    name: "마오카이",
+    cost: 1,
+    traits: ["elderwood", "brawler"],
+    chosenBonus: "hp",
+    icon: "🌳",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Maokai.png",
+    color: "#15803d",
+    hp: 700,
+    maxMana: 75,
+    startMana: 0,
+    ad: 55,
+    as: 0.55,
+    range: 1,
+    armor: 40,
+    skillName: "덤불 주먹",
+    skillDesc: "전방 지면을 강타해 주변 적에게 마법 피해를 입히고 공격 속도를 둔화시킵니다.",
+    skill: (caster, target, battle) => {
+      const enemies = battle.getEnemiesInRange(caster, 1.8, 3);
+      enemies.forEach(e => {
+        battle.dealDamage(caster, e, 140 * caster.star, "magic");
+        e.as = Math.max(0.35, e.as * 0.75);
+        battle.spawnEffect(e.x, e.y, "🌿", 600);
+      });
+      battle.audio.playSkillSound("slam");
+    }
+  },
+  {
+    id: "vayne",
+    name: "베인",
+    cost: 1,
+    traits: ["dusk", "sharpshooter"],
+    chosenBonus: "ad",
+    icon: "🏹",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Vayne.png",
+    color: "#4338ca",
+    hp: 500,
+    maxMana: 0,
+    startMana: 0,
+    ad: 48,
+    as: 0.8,
+    range: 4,
+    armor: 20,
+    skillName: "은화살 (패시브)",
+    skillDesc: "매 3번째 기본 공격마다 대상에게 강력한 고정 피해를 추가로 입힙니다.",
+    skill: (caster, target, battle) => {}
+  },
+  {
+    id: "nidalee",
+    name: "니달리",
+    cost: 1,
+    traits: ["warlord", "sharpshooter"],
+    chosenBonus: "ap",
+    icon: "🐆",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Nidalee.png",
+    color: "#ca8a04",
+    hp: 550,
+    maxMana: 75,
+    startMana: 20,
+    ad: 45,
+    as: 0.7,
+    range: 4,
+    armor: 25,
+    skillName: "창 투척",
+    skillDesc: "가장 먼 적에게 창을 던져 거리에 비례한 강력한 마법 피해를 입힙니다.",
+    skill: (caster, target, battle) => {
+      const far = battle.getFarthestEnemy(caster) || target;
+      if (far) {
+        battle.dealDamage(caster, far, 210 * caster.star, "magic");
+        battle.spawnEffect(far.x, far.y, "✨", 600);
+      }
+      battle.audio.playSkillSound("slash");
+    }
+  },
 
-  // 2코스트
+  // ================= 2코스트 (8명) =================
   {
     id: "sylas",
     name: "사일러스",
     cost: 2,
-    traits: ["moonlight"],
+    traits: ["moonlight", "brawler"],
+    chosenBonus: "hp",
     icon: "⛓️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Sylas.png",
     color: "#795548",
@@ -283,7 +486,8 @@ const CHAMPIONS = [
     id: "annie",
     name: "애니",
     cost: 2,
-    traits: ["fortune"],
+    traits: ["fortune", "mage"],
+    chosenBonus: "hp",
     icon: "🔥",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Annie.png",
     color: "#ff5722",
@@ -297,7 +501,9 @@ const CHAMPIONS = [
     skillName: "소각 & 용암 방패",
     skillDesc: "전방 원뿔 형태의 적들에게 화염 피해를 입히고 자신에게 거대한 보호막을 씌웁니다.",
     skill: (caster, target, battle) => {
-      caster.shield += 300 * caster.star;
+      const sh = 300 * caster.star;
+      caster.shield += sh;
+      if (battle.recordShield) battle.recordShield(caster, sh);
       const targets = battle.getEnemiesInRange(target, 1.5, 3, caster.side);
       targets.forEach(t => {
         battle.dealDamage(caster, t, 180 * caster.star, "magic");
@@ -311,6 +517,7 @@ const CHAMPIONS = [
     name: "잭스",
     cost: 2,
     traits: ["divine", "duelist"],
+    chosenBonus: "hp",
     icon: "🏮",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Jax.png",
     color: "#fbc02d",
@@ -322,7 +529,7 @@ const CHAMPIONS = [
     range: 1,
     armor: 40,
     skillName: "반격",
-    skillDesc: "2초간 모든 기본 공격을 회피한 후, 주변 모든 적을 1.5초간 기절시키고 마법 피해를 입힙니다.",
+    skillDesc: "2초간 회피율이 상승한 후 주변 모든 적을 1.5초간 기절시키고 마법 피해를 입힙니다.",
     skill: (caster, target, battle) => {
       const targets = battle.getEnemiesInRange(caster, 1.5, 4);
       targets.forEach(t => {
@@ -337,7 +544,8 @@ const CHAMPIONS = [
     id: "pyke",
     name: "파이크",
     cost: 2,
-    traits: ["cultist"],
+    traits: ["cultist", "assassin"],
+    chosenBonus: "mana",
     icon: "🦈",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Pyke.png",
     color: "#00897b",
@@ -366,13 +574,139 @@ const CHAMPIONS = [
       battle.audio.playSkillSound("water");
     }
   },
+  {
+    id: "teemo",
+    name: "티모",
+    cost: 2,
+    traits: ["spirit", "sharpshooter"],
+    chosenBonus: "ap",
+    icon: "🍄",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Teemo.png",
+    color: "#ec4899",
+    hp: 550,
+    maxMana: 60,
+    startMana: 0,
+    ad: 50,
+    as: 0.75,
+    range: 4,
+    armor: 20,
+    skillName: "포자 구름 다트",
+    skillDesc: "영혼의 독 포자를 발사해 대상과 주변 적들에게 마법 피해를 입히고 1.5초간 기절시킵니다.",
+    skill: (caster, target, battle) => {
+      const targets = battle.getEnemiesInRange(target, 1.6, 3, caster.side);
+      targets.forEach(t => {
+        battle.dealDamage(caster, t, 185 * caster.star, "magic");
+        t.stunnedUntil = Math.max(t.stunnedUntil || 0, battle.currentTime + 1200);
+        battle.spawnEffect(t.x, t.y, "🌸", 650);
+      });
+      battle.audio.playSkillSound("burst");
+    }
+  },
+  {
+    id: "hecarim",
+    name: "헤카림",
+    cost: 2,
+    traits: ["elderwood", "vanguard"],
+    chosenBonus: "hp",
+    icon: "🐎",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Hecarim.png",
+    color: "#059669",
+    hp: 800,
+    maxMana: 110,
+    startMana: 50,
+    ad: 55,
+    as: 0.55,
+    range: 1,
+    armor: 45,
+    skillName: "공포의 망령",
+    skillDesc: "주변 적들의 생명력을 흡수해 마법 피해를 입히고 자신의 체력을 회복합니다.",
+    skill: (caster, target, battle) => {
+      const targets = battle.getEnemiesInRange(caster, 1.8, 4);
+      let healTotal = 0;
+      targets.forEach(t => {
+        battle.dealDamage(caster, t, 145 * caster.star, "magic");
+        healTotal += 110 * caster.star;
+      });
+      if (healTotal > 0) {
+        const actual = Math.min(caster.maxHp - caster.hp, healTotal);
+        caster.hp += actual;
+        if (battle.recordHeal) battle.recordHeal(caster, actual);
+      }
+      battle.spawnEffect(caster.x, caster.y, "🌿💚", 700);
+      battle.audio.playSkillSound("burst");
+    }
+  },
+  {
+    id: "thresh",
+    name: "쓰레쉬",
+    cost: 2,
+    traits: ["dusk", "vanguard"],
+    chosenBonus: "mana",
+    icon: "⛓️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Thresh.png",
+    color: "#0d9488",
+    hp: 750,
+    maxMana: 100,
+    startMana: 50,
+    ad: 55,
+    as: 0.55,
+    range: 2,
+    armor: 50,
+    skillName: "어둠의 통로",
+    skillDesc: "체력이 가장 낮은 아군에게 랜턴을 던져 주변 아군에게 강력한 보호막을 부여합니다.",
+    skill: (caster, target, battle) => {
+      const allies = battle.units.filter(u => u.side === caster.side && u.hp > 0);
+      allies.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+      const shieldVal = 260 * caster.star;
+      allies.slice(0, 2).forEach(a => {
+        a.shield += shieldVal;
+        if (battle.recordShield) battle.recordShield(caster, shieldVal);
+        battle.spawnEffect(a.x, a.y, "🏮🛡️", 750);
+      });
+      battle.audio.playSkillSound("shield");
+    }
+  },
+  {
+    id: "lulu",
+    name: "룰루",
+    cost: 2,
+    traits: ["elderwood", "mage"],
+    chosenBonus: "mana",
+    icon: "🧚",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Lulu.png",
+    color: "#a855f7",
+    hp: 550,
+    maxMana: 120,
+    startMana: 60,
+    ad: 45,
+    as: 0.65,
+    range: 3,
+    armor: 25,
+    skillName: "급성장",
+    skillDesc: "체력이 가장 낮은 아군을 거대화시켜 최대 체력을 증가시키고 주변 적을 1.5초간 띄웁니다.",
+    skill: (caster, target, battle) => {
+      const allies = battle.units.filter(u => u.side === caster.side && u.hp > 0);
+      allies.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+      const ally = allies[0] || caster;
+      const bonus = 300 * caster.star;
+      ally.maxHp += bonus;
+      ally.hp = Math.min(ally.maxHp, ally.hp + bonus);
+      if (battle.recordHeal) battle.recordHeal(caster, bonus);
+      battle.spawnEffect(ally.x, ally.y, "✨🧚", 750);
+      battle.getEnemiesInRange(ally, 1.6, 3, caster.side).forEach(e => {
+        e.stunnedUntil = Math.max(e.stunnedUntil || 0, battle.currentTime + 1500);
+      });
+      battle.audio.playSkillSound("burst");
+    }
+  },
 
-  // 3코스트
+  // ================= 3코스트 (7명) =================
   {
     id: "katarina",
     name: "카타리나",
     cost: 3,
-    traits: ["warlord", "fortune"],
+    traits: ["warlord", "fortune", "assassin"],
+    chosenBonus: "ap",
     icon: "🗡️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Katarina.png",
     color: "#e91e63",
@@ -386,7 +720,6 @@ const CHAMPIONS = [
     skillName: "죽음의 연꽃 (Death Lotus)",
     skillDesc: "적진 한가운데로 순간이동하여 회전 단검을 난사해 주변 4명에게 강력한 폭풍 마법 피해를 입힙니다.",
     skill: (caster, target, battle) => {
-      // 대상 곁으로 순간이동 후 주변 적에게 단검 폭풍
       caster.x = target.x + (Math.random() - 0.5) * 30;
       caster.y = target.y + (caster.side === "player" ? 35 : -35);
       const targets = battle.getEnemiesInRange(caster, 1.6, 4);
@@ -402,6 +735,7 @@ const CHAMPIONS = [
     name: "칼리스타",
     cost: 3,
     traits: ["cultist", "duelist"],
+    chosenBonus: "ad",
     icon: "🏹",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Kalista.png",
     color: "#00bfa5",
@@ -416,13 +750,148 @@ const CHAMPIONS = [
     skillDesc: "대상의 몸에 창을 박습니다. 박힌 창의 피해량이 대상의 남은 체력보다 커지는 순간 즉사시킵니다!",
     skill: (caster, target, battle) => {}
   },
+  {
+    id: "akali",
+    name: "아칼리",
+    cost: 3,
+    traits: ["assassin"],
+    chosenBonus: "ap",
+    icon: "⚡",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Akali.png",
+    color: "#10b981",
+    hp: 650,
+    maxMana: 25,
+    startMana: 0,
+    ad: 60,
+    as: 0.85,
+    range: 1,
+    armor: 25,
+    skillName: "오연투척검",
+    skillDesc: "초고속으로 쿠나이를 투척해 대상에게 치명적인 마법 피해를 입힙니다.",
+    skill: (caster, target, battle) => {
+      battle.dealDamage(caster, target, 195 * caster.star, "magic");
+      battle.spawnEffect(target.x, target.y, "⚡🗡️", 500);
+      battle.audio.playSkillSound("slash");
+    }
+  },
+  {
+    id: "veigar",
+    name: "베이가",
+    cost: 3,
+    traits: ["elderwood", "mage"],
+    chosenBonus: "ap",
+    icon: "✨",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Veigar.png",
+    color: "#7c3aed",
+    hp: 600,
+    maxMana: 55,
+    startMana: 0,
+    ad: 45,
+    as: 0.65,
+    range: 3,
+    armor: 25,
+    skillName: "영원한 꽃 폭발",
+    skillDesc: "체력이 가장 낮은 적에게 영혼 에너지를 폭격합니다. 적을 처치하면 전투 동안 주문력이 영구 증가합니다.",
+    skill: (caster, target, battle) => {
+      const foes = battle.units.filter(u => u.side !== caster.side && u.hp > 0);
+      foes.sort((a, b) => a.hp - b.hp);
+      const victim = foes[0] || target;
+      if (victim) {
+        battle.dealDamage(caster, victim, 280 * caster.star, "magic");
+        battle.spawnEffect(victim.x, victim.y, "🟣💥", 700);
+        if (victim.hp <= 0) {
+          caster.ap = (caster.ap || 0) + 15;
+        }
+      }
+      battle.audio.playSkillSound("burst");
+    }
+  },
+  {
+    id: "kindred",
+    name: "킨드레드",
+    cost: 3,
+    traits: ["spirit"],
+    chosenBonus: "ap",
+    icon: "🐑",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Kindred.png",
+    color: "#f472b6",
+    hp: 650,
+    maxMana: 35,
+    startMana: 0,
+    ad: 65,
+    as: 0.8,
+    range: 3,
+    armor: 25,
+    skillName: "차오르는 공포",
+    skillDesc: "늑대가 대상을 물어뜯어 강력한 마법 피해를 입히고 치유량을 감소시킵니다.",
+    skill: (caster, target, battle) => {
+      battle.dealDamage(caster, target, 240 * caster.star, "magic");
+      battle.spawnEffect(target.x, target.y, "🌸🐺", 600);
+      battle.audio.playSkillSound("slash");
+    }
+  },
+  {
+    id: "jinx",
+    name: "징크스",
+    cost: 3,
+    traits: ["fortune", "sharpshooter"],
+    chosenBonus: "ap",
+    icon: "🚀",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Jinx.png",
+    color: "#3b82f6",
+    hp: 600,
+    maxMana: 50,
+    startMana: 0,
+    ad: 65,
+    as: 0.75,
+    range: 4,
+    armor: 25,
+    skillName: "생선대가리 로켓",
+    skillDesc: "폭발 로켓을 발사해 대상과 주변 적에게 마법 피해를 입히고 1.5초간 기절시킵니다.",
+    skill: (caster, target, battle) => {
+      const targets = battle.getEnemiesInRange(target, 1.5, 3, caster.side);
+      targets.forEach(t => {
+        battle.dealDamage(caster, t, 200 * caster.star, "magic");
+        t.stunnedUntil = Math.max(t.stunnedUntil || 0, battle.currentTime + 1500);
+        battle.spawnEffect(t.x, t.y, "🚀💥", 700);
+      });
+      battle.audio.playSkillSound("slam");
+    }
+  },
+  {
+    id: "nunu",
+    name: "누누와 윌럼프",
+    cost: 3,
+    traits: ["elderwood", "brawler"],
+    chosenBonus: "hp",
+    icon: "❄️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Nunu.png",
+    color: "#0284c7",
+    hp: 850,
+    maxMana: 85,
+    startMana: 30,
+    ad: 65,
+    as: 0.55,
+    range: 1,
+    armor: 45,
+    skillName: "잡아먹기",
+    skillDesc: "대상을 물어뜯어 강력한 마법 피해를 입힙니다. 대상의 체력이 누누보다 낮으면 50% 증가된 고정 피해를 입힙니다!",
+    skill: (caster, target, battle) => {
+      const isLower = target.hp < caster.hp;
+      const dmg = (isLower ? 390 : 260) * caster.star;
+      battle.dealDamage(caster, target, dmg, isLower ? "true" : "magic");
+      battle.spawnEffect(target.x, target.y, isLower ? "❄️💀" : "❄️💥", 700);
+      battle.audio.playSkillSound("slam");
+    }
+  },
 
-  // 4코스트
+  // ================= 4코스트 (6명) =================
   {
     id: "warwick",
     name: "워윅",
     cost: 4,
-    traits: ["divine"],
+    traits: ["divine", "brawler"],
+    chosenBonus: "ad",
     icon: "🐺",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Warwick.png",
     color: "#ff9800",
@@ -451,7 +920,8 @@ const CHAMPIONS = [
     id: "sejuani",
     name: "세주아니",
     cost: 4,
-    traits: ["fortune"],
+    traits: ["fortune", "vanguard"],
+    chosenBonus: "hp",
     icon: "🐗",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Sejuani.png",
     color: "#00acc1",
@@ -478,7 +948,8 @@ const CHAMPIONS = [
     id: "jhin",
     name: "진",
     cost: 4,
-    traits: ["cultist"],
+    traits: ["cultist", "sharpshooter"],
+    chosenBonus: "ad",
     icon: "🎭",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Jhin.png",
     color: "#d32f2f",
@@ -493,13 +964,102 @@ const CHAMPIONS = [
     skillDesc: "매 4번째 공격마다 거대한 치명타 탄환을 발사하여 대상의 잃은 체력에 비례한 추가 피해를 입힙니다.",
     skill: (caster, target, battle) => {}
   },
+  {
+    id: "ahri",
+    name: "아리",
+    cost: 4,
+    traits: ["spirit", "mage"],
+    chosenBonus: "ap",
+    icon: "🦊",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Ahri.png",
+    color: "#ec4899",
+    hp: 650,
+    maxMana: 80,
+    startMana: 0,
+    ad: 50,
+    as: 0.75,
+    range: 4,
+    armor: 25,
+    skillName: "영혼 폭탄 (Spirit Bomb)",
+    skillDesc: "영혼의 꽃 에너지를 모아 거대한 구체를 투하하여 넓은 범위의 적에게 막대한 마법 피해를 입힙니다!",
+    skill: (caster, target, battle) => {
+      const enemies = battle.getEnemiesInRange(target, 2.2, 6, caster.side);
+      enemies.forEach(e => {
+        battle.dealDamage(caster, e, 360 * caster.star, "magic");
+        battle.spawnEffect(e.x, e.y, "🌸💥", 850);
+      });
+      battle.audio.playSkillSound("slam");
+    }
+  },
+  {
+    id: "riven",
+    name: "리븐",
+    cost: 4,
+    traits: ["dusk"],
+    chosenBonus: "ap",
+    icon: "⚔️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Riven.png",
+    color: "#14b8a6",
+    hp: 850,
+    maxMana: 25,
+    startMana: 0,
+    ad: 70,
+    as: 0.75,
+    range: 1,
+    armor: 45,
+    skillName: "광휘의 검격",
+    skillDesc: "강력한 보호막을 얻고 전방의 적들에게 황혼 검기를 폭발시켜 마법 피해를 입힙니다.",
+    skill: (caster, target, battle) => {
+      const sh = 260 * caster.star;
+      caster.shield += sh;
+      if (battle.recordShield) battle.recordShield(caster, sh);
+      const enemies = battle.getEnemiesInRange(caster, 1.8, 4);
+      enemies.forEach(e => {
+        battle.dealDamage(caster, e, 210 * caster.star, "magic");
+        battle.spawnEffect(e.x, e.y, "💚⚔️", 650);
+      });
+      battle.audio.playSkillSound("slash");
+    }
+  },
+  {
+    id: "aatrox",
+    name: "아트록스",
+    cost: 4,
+    traits: ["cultist", "vanguard"],
+    chosenBonus: "hp",
+    icon: "😈",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Aatrox.png",
+    color: "#dc2626",
+    hp: 950,
+    maxMana: 120,
+    startMana: 65,
+    ad: 70,
+    as: 0.65,
+    range: 1,
+    armor: 60,
+    skillName: "지옥사슬",
+    skillDesc: "가장 멀리 있는 적 2명을 자신 앞으로 끌어당긴 뒤 대지를 내려쳐 강력한 광역 마법 피해를 입힙니다!",
+    skill: (caster, target, battle) => {
+      const foes = battle.units.filter(u => u.side !== caster.side && u.hp > 0 && !u.isSittingUp && !u.isBanished);
+      foes.sort((a, b) => Math.hypot(b.x - caster.x, b.y - caster.y) - Math.hypot(a.x - caster.x, a.y - caster.y));
+      foes.slice(0, 2).forEach(f => {
+        f.x = caster.x + (Math.random() - 0.5) * 35;
+        f.y = caster.y + (caster.side === "player" ? -35 : 35);
+        battle.dealDamage(caster, f, 280 * caster.star, "magic");
+        f.stunnedUntil = Math.max(f.stunnedUntil || 0, battle.currentTime + 1200);
+        battle.spawnEffect(f.x, f.y, "⛓️🔥", 750);
+      });
+      battle.audio.playSkillSound("slam");
+    }
+  },
 
-  // 5코스트
+  // ================= 5코스트 (4명) =================
   {
     id: "sett",
     name: "세트",
     cost: 5,
-    traits: ["theBoss", "warlord"],
+    traits: ["theBoss", "brawler", "warlord"],
+    chosenBonus: "hp",
     icon: "🥊",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Sett.png",
     color: "#ff1744",
@@ -514,7 +1074,7 @@ const CHAMPIONS = [
     skillDesc: "주 대상을 붙잡아 공중으로 솟구친 후 적진 가장 밀집된 지역에 내리꽂아 최대 체력 비례 광역 피해를 입힙니다!",
     skill: (caster, target, battle) => {
       battle.spawnEffect(target.x, target.y, "💥🌋", 1000);
-      const splash = battle.getEnemiesInRange(target, 1.5, 6, caster.side);
+      const splash = battle.getEnemiesInRange(target, 1.8, 6, caster.side);
       splash.forEach(s => {
         battle.dealDamage(caster, s, 450 * caster.star, "magic");
       });
@@ -526,6 +1086,7 @@ const CHAMPIONS = [
     name: "리 신",
     cost: 5,
     traits: ["divine", "duelist"],
+    chosenBonus: "mana",
     icon: "🥋",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/LeeSin.png",
     color: "#ffd700",
@@ -540,7 +1101,6 @@ const CHAMPIONS = [
     skillDesc: "대상을 강력하게 발로 차 전장 밖으로 날려버립니다. 이미 전장 가장자리에 있던 적은 즉시 장외로 탈락(즉사)합니다!",
     skill: (caster, target, battle) => {
       battle.spawnEffect(target.x, target.y, "🥋⚡", 800);
-      // 가장자리에 있거나 차서 전장 밖으로 날아가면 즉사 (단, 체력 비례로 너무 단단한 대상은 버팀)
       const wasOnEdge = battle.isNearEdge(target);
       const knockedOut = battle.knockback(target, caster, 2);
       if ((wasOnEdge || knockedOut) && target.champ.id !== "galio") {
@@ -549,6 +1109,66 @@ const CHAMPIONS = [
         battle.dealDamage(caster, target, 300 * caster.star, "magic");
       }
       battle.audio.playSkillSound("kick");
+    }
+  },
+  {
+    id: "yone",
+    name: "요네",
+    cost: 5,
+    traits: ["duelist"],
+    chosenBonus: "ad",
+    icon: "⚔️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Yone.png",
+    color: "#f43f5e",
+    hp: 1000,
+    maxMana: 70,
+    startMana: 20,
+    ad: 85,
+    as: 0.9,
+    range: 1,
+    armor: 50,
+    skillName: "운명봉인 (Seal Fate)",
+    skillDesc: "전방 경로의 모든 적을 베고 지나가며 광역 마법 피해를 입히고 방어력·마법 저항력을 60% 깎습니다!",
+    skill: (caster, target, battle) => {
+      const enemies = battle.getEnemiesInRange(target, 2.2, 5, caster.side);
+      enemies.forEach(e => {
+        e.armor = Math.round(e.armor * 0.4);
+        e.mr = Math.round(e.mr * 0.4);
+        battle.dealDamage(caster, e, 380 * caster.star, "magic");
+        battle.spawnEffect(e.x, e.y, "⚔️🩸", 800);
+      });
+      battle.audio.playSkillSound("slash");
+    }
+  },
+  {
+    id: "zilean",
+    name: "질리언",
+    cost: 5,
+    traits: ["cultist"],
+    chosenBonus: "mana",
+    icon: "⏳",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Zilean.png",
+    color: "#38bdf8",
+    hp: 800,
+    maxMana: 140,
+    startMana: 80,
+    ad: 50,
+    as: 0.75,
+    range: 4,
+    armor: 35,
+    skillName: "시간 역행 (Chronoshift)",
+    skillDesc: "체력이 가장 낮은 아군 2명에게 시간 역행 보호막을 걸어 사망 시 부활하고 공격 속도를 증가시킵니다!",
+    skill: (caster, target, battle) => {
+      const allies = battle.units.filter(u => u.side === caster.side && u.hp > 0 && !u.hasChronoshift);
+      allies.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+      allies.slice(0, 2).forEach(a => {
+        a.hasChronoshift = true;
+        a.chronoshiftHp = 450 * caster.star;
+        a.shield += 200 * caster.star;
+        if (battle.recordShield) battle.recordShield(caster, 200 * caster.star);
+        battle.spawnEffect(a.x, a.y, "⏳✨", 900);
+      });
+      battle.audio.playSkillSound("shield");
     }
   }
 ];
@@ -2140,6 +2760,191 @@ const sound = new SoundSystem();
 
 // ---- game.js ----
 // ==========================================
+// 60FPS Canvas 2D 실시간 전투 VFX 엔진
+// ==========================================
+class CombatVFXEngine {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas ? canvas.getContext("2d") : null;
+    this.effects = [];
+    this.rafId = null;
+    this.lastTs = 0;
+  }
+
+  ensureSize() {
+    if (!this.canvas || !this.ctx) return false;
+    const w = this.canvas.clientWidth || 720;
+    const h = this.canvas.clientHeight || 420;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (this.canvas.width !== Math.round(w * dpr) || this.canvas.height !== Math.round(h * dpr)) {
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+    }
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
+
+  startLoop() {
+    if (this.rafId || !this.ctx) return;
+    this.lastTs = performance.now();
+    const tick = (ts) => {
+      const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+      this.lastTs = ts;
+      this.render(dt);
+      if (this.effects.length > 0) {
+        this.rafId = requestAnimationFrame(tick);
+      } else {
+        this.rafId = null;
+      }
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  add(fx) {
+    if (!this.ctx) return;
+    this.effects.push(fx);
+    if (this.effects.length > 180) this.effects.shift();
+    this.startLoop();
+  }
+
+  spawnProjectile(x1, y1, x2, y2, color = "#38bdf8", radius = 5, duration = 0.22) {
+    this.add({ type: "projectile", x1, y1, x2, y2, color, radius, t: 0, dur: duration });
+  }
+
+  spawnSlash(x, y, angle = 0, color = "#fde047", radius = 34, duration = 0.24) {
+    this.add({ type: "slash", x, y, angle, color, radius, t: 0, dur: duration });
+  }
+
+  spawnRing(x, y, color = "#f472b6", maxRadius = 110, duration = 0.45, lineWidth = 4) {
+    this.add({ type: "ring", x, y, color, maxRadius, lineWidth, t: 0, dur: duration });
+  }
+
+  spawnBeam(x1, y1, x2, y2, color = "#f43f5e", width = 6, duration = 0.3) {
+    this.add({ type: "beam", x1, y1, x2, y2, color, width, t: 0, dur: duration });
+  }
+
+  spawnBurst(x, y, color = "#fbbf24", count = 12, speed = 130, duration = 0.45) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = speed * (0.55 + Math.random() * 0.7);
+      this.add({
+        type: "particle",
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        color,
+        r: 2.2 + Math.random() * 2.8,
+        t: 0,
+        dur: duration * (0.7 + Math.random() * 0.5)
+      });
+    }
+  }
+
+  clear() {
+    this.effects = [];
+    if (this.ctx && this.canvas) {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+  }
+
+  render(dt) {
+    if (!this.ensureSize()) return;
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.canvas.clientWidth || 720, this.canvas.clientHeight || 420);
+
+    const alive = [];
+    for (let i = 0; i < this.effects.length; i++) {
+      const fx = this.effects[i];
+      fx.t += dt;
+      if (fx.t >= fx.dur) continue;
+      const p = fx.t / fx.dur;
+      const alpha = 1 - p;
+
+      ctx.save();
+      if (fx.type === "projectile") {
+        const cx = fx.x1 + (fx.x2 - fx.x1) * p;
+        const cy = fx.y1 + (fx.y2 - fx.y1) * p;
+        const tx = fx.x1 + (fx.x2 - fx.x1) * Math.max(0, p - 0.25);
+        const ty = fx.y1 + (fx.y2 - fx.y1) * Math.max(0, p - 0.25);
+
+        const grad = ctx.createLinearGradient(tx, ty, cx, cy);
+        grad.addColorStop(0, "rgba(255,255,255,0)");
+        grad.addColorStop(1, fx.color);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = fx.radius * 1.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        ctx.shadowColor = fx.color;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(cx, cy, fx.radius, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (fx.type === "slash") {
+        ctx.translate(fx.x, fx.y);
+        ctx.rotate(fx.angle);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = fx.color;
+        ctx.shadowColor = fx.color;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 4.5 * (1 - p * 0.5);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(0, 0, fx.radius * (0.7 + p * 0.45), -0.85, 0.85);
+        ctx.stroke();
+      } else if (fx.type === "ring") {
+        const rad = 12 + (fx.maxRadius - 12) * Math.pow(p, 0.65);
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.strokeStyle = fx.color;
+        ctx.shadowColor = fx.color;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = Math.max(1.2, fx.lineWidth * alpha);
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (fx.type === "beam") {
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = fx.color;
+        ctx.shadowColor = fx.color;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = fx.width * alpha;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(fx.x1, fx.y1);
+        ctx.lineTo(fx.x2, fx.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(1, fx.width * 0.4 * alpha);
+        ctx.beginPath();
+        ctx.moveTo(fx.x1, fx.y1);
+        ctx.lineTo(fx.x2, fx.y2);
+        ctx.stroke();
+      } else if (fx.type === "particle") {
+        fx.x += fx.vx * dt;
+        fx.y += fx.vy * dt;
+        fx.vx *= 0.94;
+        fx.vy *= 0.94;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fx.color;
+        ctx.shadowColor = fx.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.r * (0.5 + alpha * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      alive.push(fx);
+    }
+    this.effects = alive;
+  }
+}
+
+// ==========================================
 // 공용 상수 & 헬퍼
 // ==========================================
 const STAR_MULT = { 1: 1, 2: 1.8, 3: 3.24, 4: 5.8 };
@@ -2176,9 +2981,18 @@ function makeUnit(champ, star, side, opts = {}) {
 
 function applyStarStats(unit) {
   const mult = STAR_MULT[unit.star] || 1;
-  unit.maxHp = Math.round(unit.champ.hp * mult + (unit.isChosen ? CHOSEN_BONUS.hp : 0));
+  const profile = (unit.isChosen && unit.champ.chosenBonus && CHOSEN_STAT_PROFILES[unit.champ.chosenBonus])
+    ? CHOSEN_STAT_PROFILES[unit.champ.chosenBonus]
+    : null;
+  unit.maxHp = Math.round(unit.champ.hp * mult + (unit.isChosen ? CHOSEN_BONUS.hp + (profile ? profile.hp : 0) : 0));
   unit.hp = unit.maxHp;
-  unit.ad = Math.round(unit.champ.ad * mult + (unit.isChosen ? CHOSEN_BONUS.ad : 0));
+  unit.ad = Math.round(unit.champ.ad * mult + (unit.isChosen ? CHOSEN_BONUS.ad + (profile ? profile.ad : 0) : 0));
+  unit.chosenApBonus = (unit.isChosen && profile) ? profile.ap : 0;
+  if (unit.isChosen && profile && profile.manaReduction > 0 && unit.champ.maxMana > 0) {
+    unit.maxMana = Math.max(15, Math.round(unit.champ.maxMana * (1 - profile.manaReduction)));
+  } else {
+    unit.maxMana = unit.champ.maxMana;
+  }
 }
 
 // 시너지 카운트 (같은 챔피언은 1번만, 선택받은 자 특성은 +1, 상징 아이템 특성 부여)
@@ -2239,10 +3053,11 @@ function unitTokenInnerHTML(unit) {
        </div>`
     : '';
 
+  const hpSegPct = Math.max(8, Math.min(50, (250 / Math.max(250, unit.maxHp)) * 100));
   return `
     <div class="unit-stars ${unit.star === 4 ? 'star-4' : ''}">${STAR_TEXT[unit.star] || ''}</div>
     <div class="unit-bars">
-      <div class="unit-hp-bar"><div class="unit-hp-fill" style="width: ${hpPct}%"></div><div class="unit-shield-fill" style="width: 0%"></div></div>
+      <div class="unit-hp-bar" style="--hp-seg: ${hpSegPct.toFixed(1)}%"><div class="unit-hp-fill" style="width: ${hpPct}%"></div><div class="unit-shield-fill" style="width: 0%"></div></div>
       <div class="unit-mana-bar ${manaPct >= 100 ? 'mana-full' : ''}"><div class="unit-mana-fill" style="width: ${manaPct}%"></div></div>
     </div>
     ${avatarHtml}
@@ -2257,17 +3072,35 @@ const CHAMPION_SPLASH_KEYS = {
   tf: "TwistedFate",
   garen: "Garen",
   lissandra: "Lissandra",
+  elise: "Elise",
+  maokai: "Maokai",
+  vayne: "Vayne",
+  nidalee: "Nidalee",
   sylas: "Sylas",
   annie: "Annie",
   jax: "Jax",
   pyke: "Pyke",
+  teemo: "Teemo",
+  hecarim: "Hecarim",
+  thresh: "Thresh",
+  lulu: "Lulu",
   katarina: "Katarina",
   kalista: "Kalista",
+  akali: "Akali",
+  veigar: "Veigar",
+  kindred: "Kindred",
+  jinx: "Jinx",
+  nunu: "Nunu",
   warwick: "Warwick",
   sejuani: "Sejuani",
   jhin: "Jhin",
+  ahri: "Ahri",
+  riven: "Riven",
+  aatrox: "Aatrox",
   sett: "Sett",
-  leesin: "LeeSin"
+  leesin: "LeeSin",
+  yone: "Yone",
+  zilean: "Zilean"
 };
 
 // 백그라운드 AI 전투용 무음 오디오 더미 객체 (에러 방지 및 사운드 오염 차단)
@@ -2501,8 +3334,40 @@ class TFTGame {
       enemyInterestPods: document.getElementById("enemy-interest-pods"),
       itemInventoryPanel: document.getElementById("item-inventory-panel"),
       itemInventorySlots: document.getElementById("item-inventory-slots"),
-      inventoryCount: document.getElementById("inventory-count")
+      inventoryCount: document.getElementById("inventory-count"),
+      combatVfxCanvas: document.getElementById("combat-vfx-canvas"),
+      damageMeterPanel: document.getElementById("damage-meter-panel"),
+      damageMeterList: document.getElementById("damage-meter-list"),
+      btnToggleDamageMeter: document.getElementById("btn-toggle-damage-meter"),
+      streakBadge: document.getElementById("streak-badge"),
+      traitTooltip: document.getElementById("trait-tooltip"),
+      champInspector: document.getElementById("champ-inspector")
     };
+
+    this.vfx = new CombatVFXEngine(this.dom.combatVfxCanvas);
+    this.damageMeterMode = "dealt";
+
+    if (this.dom.btnToggleDamageMeter && this.dom.damageMeterPanel) {
+      this.dom.btnToggleDamageMeter.addEventListener("click", () => {
+        const collapsed = this.dom.damageMeterPanel.classList.toggle("collapsed");
+        this.dom.btnToggleDamageMeter.textContent = collapsed ? "📊" : "▶";
+      });
+      this.dom.btnToggleDamageMeter.textContent = "📊";
+    }
+    if (this.dom.damageMeterPanel) {
+      this.dom.damageMeterPanel.querySelectorAll(".dm-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          this.damageMeterMode = btn.dataset.mode || "dealt";
+          this.dom.damageMeterPanel.querySelectorAll(".dm-tab").forEach(b => b.classList.toggle("active", b === btn));
+          this.renderDamageMeter(this.getCurrentlyViewedBattle() || this.lastBattleSnapshot);
+        });
+      });
+    }
+    document.addEventListener("click", (e) => {
+      if (this.dom.champInspector && this.dom.champInspector.style.display !== "none" && !this.dom.champInspector.contains(e.target)) {
+        this.hideChampInspector();
+      }
+    });
 
     let tip = document.getElementById("item-tooltip");
     if (!tip) {
@@ -2730,6 +3595,179 @@ class TFTGame {
     if (this.dom.itemTooltip) {
       this.dom.itemTooltip.style.display = "none";
     }
+  }
+
+  // 시너지 상세 호버 툴팁 (설명 + 단계별 효과 + 소속 챔피언 포트레이트 그리드)
+  showTraitTooltip(tKey, count, ownedIds, e) {
+    const tip = this.dom.traitTooltip;
+    const trait = TRAITS[tKey];
+    if (!tip || !trait) return;
+
+    const champs = CHAMPIONS.filter(c => c.traits.includes(tKey)).sort((a, b) => a.cost - b.cost);
+    const tiersHtml = trait.thresholds.map(th => {
+      const active = count >= th.count;
+      return `<div class="tt-tier-row ${active ? 'active' : ''}">
+        <span class="tt-tier-badge">${th.count}</span>
+        <span>${th.effect}</span>
+      </div>`;
+    }).join("");
+
+    const champsHtml = champs.map(c => {
+      const owned = ownedIds && ownedIds.has(c.id);
+      return `<div class="tt-champ-chip ${owned ? 'owned' : ''}" title="${c.name} (${c.cost}코)">
+        <img src="${c.image}" alt="${c.name}">
+      </div>`;
+    }).join("");
+
+    tip.innerHTML = `
+      <div class="tt-header">
+        <div class="tt-title"><span>${trait.icon}</span><span>${trait.name}</span></div>
+        <span class="tt-count">${count}</span>
+      </div>
+      <div class="tt-desc">${trait.desc}</div>
+      <div class="tt-tiers">${tiersHtml}</div>
+      <div class="tt-champs">${champsHtml}</div>
+    `;
+    tip.style.display = "block";
+    this.moveTraitTooltip(e);
+  }
+
+  moveTraitTooltip(e) {
+    const tip = this.dom.traitTooltip;
+    if (!tip || tip.style.display === "none") return;
+    const w = tip.offsetWidth || 270;
+    const h = tip.offsetHeight || 220;
+    const x = Math.min(window.innerWidth - w - 12, e.clientX + 18);
+    const y = Math.max(12, Math.min(window.innerHeight - h - 12, e.clientY - 24));
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+  }
+
+  hideTraitTooltip() {
+    if (this.dom.traitTooltip) {
+      this.dom.traitTooltip.style.display = "none";
+    }
+  }
+
+  // 챔피언 우클릭 상세 인스펙터 팝오버
+  showChampInspector(unit, e) {
+    const el = this.dom.champInspector;
+    if (!el || !unit || !unit.champ) return;
+    const c = unit.champ;
+    const splashKey = CHAMPION_SPLASH_KEYS[c.id] || "Yasuo";
+    const splashUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${splashKey}_0.jpg`;
+
+    const traitsHtml = c.traits.map(tKey => {
+      const t = TRAITS[tKey];
+      const isChosenT = unit.isChosen && unit.chosenTrait === tKey;
+      return `<span class="trait-pill ${isChosenT ? 'chosen-trait' : ''}">${t ? t.icon + ' ' + t.name : tKey}${isChosenT ? ' (x2)' : ''}</span>`;
+    }).join("");
+
+    const profile = (unit.isChosen && c.chosenBonus && CHOSEN_STAT_PROFILES[c.chosenBonus])
+      ? CHOSEN_STAT_PROFILES[c.chosenBonus]
+      : null;
+
+    const chosenHtml = unit.isChosen
+      ? `<div class="ci-chosen-banner">🏮 선택받은 자 보너스: 체력 +200${profile ? ', ' + profile.label : ''}</div>`
+      : "";
+
+    const itemsHtml = (unit.items && unit.items.length > 0)
+      ? `<div class="ci-traits">${unit.items.map(id => {
+          const it = ITEMS[id];
+          return it ? `<span class="trait-pill">${it.icon} ${it.name}</span>` : '';
+        }).join("")}</div>`
+      : "";
+
+    el.innerHTML = `
+      <div class="ci-banner" style="background-image: url('${splashUrl}');">
+        <button class="ci-close" type="button">✕</button>
+        <div class="ci-banner-content">
+          <div class="ci-name">${c.name} <span style="color:#fbbf24;font-size:13px;">${STAR_TEXT[unit.star] || '★'}</span></div>
+          <div class="ci-cost">${c.cost} 🪙</div>
+        </div>
+      </div>
+      <div class="ci-body">
+        <div class="ci-traits">${traitsHtml}</div>
+        ${chosenHtml}
+        <div class="ci-stats-grid">
+          <div class="ci-stat"><span class="ci-stat-label">체력</span><span class="ci-stat-val">${unit.maxHp || c.hp}</span></div>
+          <div class="ci-stat"><span class="ci-stat-label">공격력</span><span class="ci-stat-val">${unit.ad || c.ad}</span></div>
+          <div class="ci-stat"><span class="ci-stat-label">공격속도</span><span class="ci-stat-val">${(unit.as || c.as).toFixed(2)}</span></div>
+          <div class="ci-stat"><span class="ci-stat-label">방어/마저</span><span class="ci-stat-val">${c.armor || 20}/${c.mr || 20}</span></div>
+          <div class="ci-stat"><span class="ci-stat-label">사거리</span><span class="ci-stat-val">${c.range || 1}칸</span></div>
+          <div class="ci-stat"><span class="ci-stat-label">마나</span><span class="ci-stat-val">${unit.maxMana > 0 ? `${c.startMana || 0}/${unit.maxMana}` : '패시브'}</span></div>
+        </div>
+        <div class="ci-skill-box">
+          <div class="ci-skill-title">⚡ ${c.skillName || '고유 스킬'}</div>
+          <div class="ci-skill-desc">${c.skillDesc || ''}</div>
+        </div>
+        ${itemsHtml}
+      </div>
+    `;
+
+    const closeBtn = el.querySelector(".ci-close");
+    if (closeBtn) closeBtn.addEventListener("click", () => this.hideChampInspector());
+
+    el.style.display = "block";
+    const w = el.offsetWidth || 276;
+    const h = el.offsetHeight || 340;
+    const x = Math.max(12, Math.min(window.innerWidth - w - 12, e.clientX + 14));
+    const y = Math.max(12, Math.min(window.innerHeight - h - 12, e.clientY - 40));
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+  }
+
+  hideChampInspector() {
+    if (this.dom.champInspector) {
+      this.dom.champInspector.style.display = "none";
+    }
+  }
+
+  // 실시간 전투 딜량 미터기 렌더링
+  renderDamageMeter(battle) {
+    if (!this.dom.damageMeterList || !battle || !battle.units) return;
+    const mode = this.damageMeterMode || "dealt";
+    const allyUnits = battle.units.filter(u => u.side === "player" && !u.isSummon);
+    if (allyUnits.length === 0) {
+      this.dom.damageMeterList.innerHTML = `<div class="dm-empty">출전한 아군 없음</div>`;
+      return;
+    }
+
+    const rows = allyUnits.map(u => {
+      const phys = Math.round(u.dmgPhysical || 0);
+      const magic = Math.round(u.dmgMagic || 0);
+      const trueD = Math.round(u.dmgTrue || 0);
+      const dealt = phys + magic + trueD;
+      const taken = Math.round(u.dmgTaken || 0);
+      const heal = Math.round(u.healShield || 0);
+      const val = mode === "dealt" ? dealt : mode === "taken" ? taken : heal;
+      return { u, phys, magic, trueD, dealt, taken, heal, val };
+    }).sort((a, b) => b.val - a.val);
+
+    const maxVal = Math.max(1, rows[0].val);
+    this.dom.damageMeterList.innerHTML = rows.slice(0, 8).map(r => {
+      let bars = "";
+      if (mode === "dealt") {
+        const pW = (r.phys / maxVal) * 100;
+        const mW = (r.magic / maxVal) * 100;
+        const tW = (r.trueD / maxVal) * 100;
+        bars = `<div class="dm-seg-phys" style="width:${pW}%"></div><div class="dm-seg-magic" style="width:${mW}%"></div><div class="dm-seg-true" style="width:${tW}%"></div>`;
+      } else if (mode === "taken") {
+        bars = `<div class="dm-seg-taken" style="width:${(r.taken / maxVal) * 100}%"></div>`;
+      } else {
+        bars = `<div class="dm-seg-heal" style="width:${(r.heal / maxVal) * 100}%"></div>`;
+      }
+      return `<div class="dm-row">
+        <img class="dm-avatar" src="${r.u.champ.image}" alt="${r.u.champ.name}">
+        <div class="dm-bar-col">
+          <div class="dm-label-row">
+            <span class="dm-name">${r.u.champ.name}</span>
+            <span class="dm-val">${r.val.toLocaleString()}</span>
+          </div>
+          <div class="dm-bar-track">${bars}</div>
+        </div>
+      </div>`;
+    }).join("");
   }
 
   canEquipItem(unit, itemId) {
@@ -3674,30 +4712,43 @@ class TFTGame {
       card.innerHTML = `
         <img class="shop-card-splash" src="${splashUrl}" alt="${baseChamp.name}" onerror="this.src='${baseChamp.image}'">
         <div class="shop-card-overlay"></div>
-        ${isChosen ? '<div class="chosen-ribbon">★ 선택받은 자</div>' : ''}
         <div class="card-content-wrap">
           <div class="card-top">
-            <div class="card-name-group">
+            <div class="card-top-left">
               <span class="card-hotkey">${index + 1}</span>
-              <span class="card-name">${baseChamp.name} ${star > 1 ? '<span class="card-star-tag">★★</span>' : ''}</span>
-              <span class="card-pool-tag" title="전체 8인 공유 기물 풀 중 잔여: ${remCopies}/${maxCopies}장">${remCopies}/${maxCopies}</span>
+              ${isChosen ? '<span class="chosen-ribbon">🏮 선택받은 자</span>' : ''}
             </div>
-            <span class="card-cost">${cost} 🪙</span>
+            <span class="card-pool-tag" title="전체 8인 공유 기물 풀 중 잔여: ${remCopies}/${maxCopies}장">${remCopies}/${maxCopies}</span>
           </div>
           <div class="card-bottom">
             <div class="card-traits">${traitsHtml}</div>
+            <div class="card-footer-bar">
+              <div class="card-name-group">
+                <span class="card-name" title="${baseChamp.name}">${baseChamp.name}</span>
+                ${star > 1 ? '<span class="card-star-tag">★★</span>' : ''}
+              </div>
+              <span class="card-cost">${cost} 🪙</span>
+            </div>
           </div>
         </div>
       `;
-      card.title = `${baseChamp.name} (${cost}골드) [공유 풀 잔여: ${remCopies}/${maxCopies}장] - ${baseChamp.skillName || '스킬'}: ${baseChamp.skillDesc || ''}`;
+      const chosenProfile = (isChosen && baseChamp.chosenBonus && CHOSEN_STAT_PROFILES[baseChamp.chosenBonus])
+        ? ` | 선택 보너스: 체력 +200, ${CHOSEN_STAT_PROFILES[baseChamp.chosenBonus].label}`
+        : '';
+      card.title = `${baseChamp.name} (${cost}골드) [우클릭: 상세 정보] [공유 풀: ${remCopies}/${maxCopies}장]${chosenProfile}`;
 
-      // 마우스 누르는 순간 0ms 즉각 구매 (pointerdown) & 클릭 지원
+      // 마우스 누르는 순간 0ms 즉각 구매 (pointerdown) & 클릭 지원, 우클릭 시 인스펙터
       card.addEventListener("pointerdown", (e) => {
         if (e.button === 0) {
           this.buyShopCard(index, card);
         }
       });
       card.addEventListener("click", () => this.buyShopCard(index, card));
+      card.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        const previewUnit = makeUnit(baseChamp, star, "player", { isChosen, chosenTrait });
+        this.showChampInspector(previewUnit, e);
+      });
       this.dom.shopCards.appendChild(card);
     });
   }
@@ -4267,6 +5318,11 @@ class TFTGame {
         ${fortuneText ? `<span class="synergy-fortune-tag">${fortuneText}</span>` : ""}
       `;
 
+      const ownedIds = new Set(units.map(u => u.champ.id));
+      orbItem.addEventListener("mouseenter", (e) => this.showTraitTooltip(tKey, count, ownedIds, e));
+      orbItem.addEventListener("mousemove", (e) => this.moveTraitTooltip(e));
+      orbItem.addEventListener("mouseleave", () => this.hideTraitTooltip());
+
       targetList.appendChild(orbItem);
     });
 
@@ -4407,7 +5463,13 @@ class TFTGame {
 
     token.style.background = unit.champ.color ? `linear-gradient(135deg, ${unit.champ.color} 0%, #111827 100%)` : '#374151';
     token.innerHTML = unitTokenInnerHTML(unit);
-    token.title = this.describeUnit(unit);
+    token.title = this.describeUnit(unit) + "\n(우클릭: 챔피언 상세 정보)";
+
+    token.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.showChampInspector(unit, e);
+    });
 
     // 클릭으로 선택 (Click-to-Move 지원 또는 정찰 툴팁 안내)
     token.addEventListener("click", (e) => {
@@ -4617,7 +5679,32 @@ class TFTGame {
     if (this.dom.playerHpFill) this.dom.playerHpFill.style.width = `${Math.max(0, this.player.hp)}%`;
 
     if (this.dom.goldDisplay) {
+      const interest = Math.min(5, Math.floor(this.player.gold / 10));
+      const streak = Math.max(this.player.winStreak || 0, this.player.lossStreak || 0);
+      const streakGold = streak >= 5 ? 3 : streak >= 4 ? 2 : streak >= 2 ? 1 : 0;
+      const baseGold = (currentRound && currentRound.roundGold !== undefined) ? currentRound.roundGold : 5;
       this.dom.goldDisplay.innerHTML = `<span class="gold-icon">🪙</span> <span class="gold-amount">${this.player.gold}</span><span class="gold-unit">G</span>`;
+      this.dom.goldDisplay.title = `보유 골드: ${this.player.gold}G\n다음 라운드 예상 수입: +${baseGold + interest + streakGold}G\n• 기본 수입: +${baseGold}G\n• 이자 보너스: +${interest}G (최대 5G)\n• 연승/연패 보너스: +${streakGold}G`;
+    }
+
+    if (this.dom.streakBadge) {
+      const ws = this.player.winStreak || 0;
+      const ls = this.player.lossStreak || 0;
+      if (ws >= 2) {
+        const bonus = ws >= 5 ? 3 : ws >= 4 ? 2 : 1;
+        this.dom.streakBadge.style.display = "inline-flex";
+        this.dom.streakBadge.className = "streak-badge win";
+        this.dom.streakBadge.innerHTML = `<span>🔥</span><span>${ws}연승 (+${bonus}G)</span>`;
+        this.dom.streakBadge.title = `${ws}연승 중! 라운드 종료 시 보너스 +${bonus}골드`;
+      } else if (ls >= 2) {
+        const bonus = ls >= 5 ? 3 : ls >= 4 ? 2 : 1;
+        this.dom.streakBadge.style.display = "inline-flex";
+        this.dom.streakBadge.className = "streak-badge loss";
+        this.dom.streakBadge.innerHTML = `<span>💧</span><span>${ls}연패 (+${bonus}G)</span>`;
+        this.dom.streakBadge.title = `${ls}연패 중! 라운드 종료 시 보너스 +${bonus}골드`;
+      } else {
+        this.dom.streakBadge.style.display = "none";
+      }
     }
 
     // 좌/우 이자 골드 등불(10G~50G 포드) 점등 갱신
@@ -4759,6 +5846,9 @@ class TFTGame {
     }
 
     this.clearSelection();
+    this.hideChampInspector();
+    this.hideTraitTooltip();
+    if (this.vfx) this.vfx.clear();
     this.hoveredUnit = null;
     this.updateSellZoneUI();
     this.phase = "combat";
@@ -5481,8 +6571,8 @@ class TFTGame {
       items: effectiveItems,
       maxHp: calculatedMaxHp,
       hp: calculatedMaxHp,
-      mana: Math.min(u.champ.maxMana || 100, (u.champ.startMana || 0) + bonusMana),
-      maxMana: u.champ.maxMana || 100,
+      mana: (u.champ.maxMana === 0) ? 0 : Math.min(u.maxMana || u.champ.maxMana || 100, (u.champ.startMana || 0) + bonusMana),
+      maxMana: (u.champ.maxMana === 0) ? 0 : (u.maxMana || u.champ.maxMana || 100),
       shield: 0,
       ad: calculatedAd,
       baseAd: u.ad,
@@ -5491,7 +6581,17 @@ class TFTGame {
       bonusAsPct,
       armor: (u.champ.armor || 20) + bonusArmor,
       mr: (u.champ.mr != null ? u.champ.mr : 20) + bonusMr,
-      ap: bonusAp,
+      ap: bonusAp + (u.chosenApBonus || 0),
+      dmgPhysical: 0,
+      dmgMagic: 0,
+      dmgTrue: 0,
+      dmgTaken: 0,
+      healShield: 0,
+      elderwoodStacks: 0,
+      elderwoodTimer: 0,
+      spiritCasted: false,
+      hasChronoshift: false,
+      chronoshiftHp: 0,
       critChance: Math.min(1.0, critChance),
       critDamage,
       dodge: Math.min(0.7, dodge),
@@ -5714,7 +6814,9 @@ class TFTGame {
         target.stunnedUntil = Math.max(target.stunnedUntil, battle.currentTime + 800);
         return out;
       },
-      schedule: (delayMs, fn) => battle.events.push({ at: battle.currentTime + delayMs, fn })
+      schedule: (delayMs, fn) => battle.events.push({ at: battle.currentTime + delayMs, fn }),
+      recordShield: (unit, amt) => { if (unit && amt > 0) unit.healShield = (unit.healShield || 0) + amt; },
+      recordHeal: (unit, amt) => { if (unit && amt > 0) unit.healShield = (unit.healShield || 0) + amt; }
     });
 
     // 양 진영 시너지 계산 & 전투 시작 효과 적용
@@ -5728,6 +6830,10 @@ class TFTGame {
         galioSpawned: false,
         duelistPct: [0.15, 0.25, 0.40][traitTier(counts, "duelist")] || 0,
         divineMs: [4000, 7000, 10000][traitTier(counts, "divine")] || 0,
+        elderwoodTier: traitTier(counts, "elderwood"),
+        spiritTier: traitTier(counts, "spirit"),
+        mageTier: traitTier(counts, "mage"),
+        sharpshooterTier: traitTier(counts, "sharpshooter"),
         startHp: 0
       };
       this.applyStartTraits(battle, side, sideUnits, counts);
@@ -5869,8 +6975,8 @@ class TFTGame {
         up.hp = up.maxHp;
         up.ad = Math.round(up.ad * ratio);
         up.ap += 25;
-        sound.playCombine(up.star);
-        this.spawnDamagePopup(up.x, up.y - 30, `🌙 달빛 승급! ${STAR_TEXT[up.star]}`, "magic");
+        if (battle.audio) battle.audio.playCombine(up.star);
+        this.spawnDamagePopup(up.x, up.y - 30, `🌙 달빛 승급! ${STAR_TEXT[up.star]}`, "magic", battle);
       }
     }
 
@@ -5885,6 +6991,54 @@ class TFTGame {
         u.ap += Math.round(bonus.ap * stackMult);
       });
     }
+
+    // 3. 선봉대 (Vanguard): 방어력 대폭 증가 (+100 / +250 / +500)
+    const vanguardTier = traitTier(counts, "vanguard");
+    if (vanguardTier >= 0) {
+      const armorBonus = [100, 250, 500][vanguardTier] || 100;
+      sideUnits.filter(u => u.champ.traits.includes("vanguard")).forEach(u => {
+        u.armor += armorBonus;
+      });
+    }
+
+    // 4. 싸움꾼 (Brawler): 최대 체력 대폭 증가 (+400 / +800 / +1400)
+    const brawlerTier = traitTier(counts, "brawler");
+    if (brawlerTier >= 0) {
+      const hpBonus = [400, 800, 1400][brawlerTier] || 400;
+      sideUnits.filter(u => u.champ.traits.includes("brawler")).forEach(u => {
+        u.maxHp += hpBonus;
+        u.hp = u.maxHp;
+      });
+    }
+
+    // 5. 황혼 (Dusk): 모든 아군 주문력 증가 + 황혼 챔피언 추가 주문력
+    const duskTier = traitTier(counts, "dusk");
+    if (duskTier >= 0) {
+      const teamAp = [20, 20, 40][duskTier] || 20;
+      const duskExtraAp = [0, 50, 80][duskTier] || 0;
+      sideUnits.forEach(u => {
+        u.ap += teamAp + (u.champ.traits.includes("dusk") ? duskExtraAp : 0);
+      });
+    }
+
+    // 6. 암살자 (Assassin): 전투 시작 시 적 후방으로 도약 + 스킬 치명타 + 치명타 확률/피해 증가
+    const assassinTier = traitTier(counts, "assassin");
+    sideUnits.filter(u => u.champ.traits.includes("assassin")).forEach(u => {
+      if (assassinTier >= 0) {
+        const critAdd = [0.15, 0.30, 0.50][assassinTier] || 0.15;
+        const dmgAdd = [0.30, 0.60, 0.90][assassinTier] || 0.30;
+        u.spellCrit = true;
+        u.critChance = Math.min(1.0, (u.critChance || 0.25) + critAdd);
+        u.critDamage = (u.critDamage || 1.5) + dmgAdd;
+      }
+      // 적 후방 행으로 도약
+      const targetRow = side === "player" ? 0 : 5;
+      if (battle.geo && battle.geo.centers && battle.geo.centers[targetRow] && battle.geo.centers[targetRow][u.c]) {
+        const dest = battle.geo.centers[targetRow][u.c];
+        u.x = dest.x;
+        u.y = dest.y;
+      }
+    });
   }
 
   targetableUnits(battle, predicate = () => true) {
@@ -5963,6 +7117,25 @@ class TFTGame {
     battle.units.forEach(unit => {
       if (unit.hp <= 0 || unit.isSittingUp || unit.isBanished || unit.isReviving) return;
       this.checkDivine(battle, unit);
+
+      // 나무정령 (Elderwood): 2초마다 성장 (최대 5중첩)
+      const ewTier = battle.sides[unit.side] ? battle.sides[unit.side].elderwoodTier : -1;
+      if (ewTier >= 0 && unit.champ.traits.includes("elderwood") && (unit.elderwoodStacks || 0) < 5) {
+        unit.elderwoodTimer = (unit.elderwoodTimer || 0) + dt;
+        if (unit.elderwoodTimer >= 2.0) {
+          unit.elderwoodTimer = 0;
+          unit.elderwoodStacks = (unit.elderwoodStacks || 0) + 1;
+          const defGain = ewTier >= 1 ? 30 : 15;
+          const offGain = ewTier >= 1 ? 12 : 5;
+          unit.armor += defGain;
+          unit.mr += defGain;
+          unit.ad += offGain;
+          unit.ap += offGain;
+          if (this.vfx && battle === this.getCurrentlyViewedBattle() && !battle.isHeadless) {
+            this.vfx.spawnRing(unit.x, unit.y, "#22c55e", 48, 0.35, 2.5);
+          }
+        }
+      }
 
       // 태양불꽃 망토: 2초마다 2칸 내 무작위 적 1명에게 화상
       if (unit.hasSunfire) {
@@ -6120,7 +7293,10 @@ class TFTGame {
       unit.divineUntil = battle.currentTime + ms;
       unit.stunnedUntil = 0; // 군중 제어 해제
       this.spawnBurstEffect(unit.x, unit.y, "✨", 900);
-      this.spawnDamagePopup(unit.x, unit.y - 30, "신성 강림!", "heal");
+      this.spawnDamagePopup(unit.x, unit.y - 30, "신성 승천!", "heal", battle);
+      if (this.vfx && battle === this.getCurrentlyViewedBattle() && !battle.isHeadless) {
+        this.vfx.spawnRing(unit.x, unit.y, "#fde047", 75, 0.45, 3.5);
+      }
     }
   }
 
@@ -6129,7 +7305,7 @@ class TFTGame {
 
     // 회피 판정
     if (Math.random() < (target.dodge || 0)) {
-      this.spawnDamagePopup(target.x, target.y - 20, "회피!", "heal");
+      this.spawnDamagePopup(target.x, target.y - 20, "회피!", "heal", battle);
       return;
     }
 
@@ -6139,6 +7315,17 @@ class TFTGame {
       if (battle.audio) battle.audio.playAttack();
     }
     this.animateAttack(battle, unit, target);
+
+    // 60FPS Canvas 2D 평타 이펙트 (원거리 투사체 / 근접 검기 슬래시)
+    if (this.vfx && battle === this.getCurrentlyViewedBattle() && !battle.isHeadless) {
+      const fxColor = unit.champ.color || (unit.side === "player" ? "#38bdf8" : "#f43f5e");
+      if ((unit.champ.range || 1) > 1) {
+        this.vfx.spawnProjectile(unit.x, unit.y, target.x, target.y, fxColor, 4.5, 0.19);
+      } else {
+        const ang = Math.atan2(target.y - unit.y, target.x - unit.x);
+        this.vfx.spawnSlash(target.x, target.y, ang, fxColor, 28, 0.2);
+      }
+    }
 
     // 구인수의 격노검: 공격마다 공속 +6% (최대 5.0)
     if (unit.hasRageblade) {
@@ -6157,13 +7344,39 @@ class TFTGame {
     }
 
     let damage = unit.ad;
-    // 진: 매 4번째 공격은 잃은 체력 비례 치명타 탄환
+    // 진: 매 4번째 공격은 잃은 체력 비례 치명타 탄환 + 붉은 저격 빔
     if (unit.champ.id === "jhin" && unit.attackCount % 4 === 0) {
       damage = unit.ad * (2 + unit.star * 0.5) + (target.maxHp - target.hp) * 0.25;
       this.spawnBurstEffect(target.x, target.y, "🎭💥", 700, battle);
+      if (this.vfx && battle === this.getCurrentlyViewedBattle() && !battle.isHeadless) {
+        this.vfx.spawnBeam(unit.x, unit.y, target.x, target.y, "#ef4444", 7, 0.32);
+        this.vfx.spawnBurst(target.x, target.y, "#fbbf24", 14, 140, 0.4);
+      }
       if (battle.audio) battle.audio.playSkillSound("slash");
     }
     this.dealDamage(battle, unit, target, damage, "physical");
+
+    // 베인: 매 3번째 공격마다 은화살 고정 피해
+    if (unit.champ.id === "vayne" && unit.attackCount % 3 === 0 && target.hp > 0) {
+      this.dealDamage(battle, unit, target, 90 * unit.star, "true");
+      if (this.vfx && battle === this.getCurrentlyViewedBattle() && !battle.isHeadless) {
+        this.vfx.spawnRing(target.x, target.y, "#e2e8f0", 42, 0.28, 2.5);
+      }
+    }
+
+    // 명사수 (Sharpshooter): 기본 공격이 주변 적에게 도탄!
+    const sharpTier = battle.sides[unit.side] ? battle.sides[unit.side].sharpshooterTier : -1;
+    if (sharpTier >= 0 && unit.champ.traits.includes("sharpshooter")) {
+      const bounces = sharpTier >= 1 ? 2 : 1;
+      const bounceMult = sharpTier >= 1 ? 0.65 : 0.45;
+      const nearby = battle.getEnemiesInRange(target, 2.5, bounces + 1, unit.side).filter(e => e.uid !== target.uid).slice(0, bounces);
+      nearby.forEach(e => {
+        this.dealDamage(battle, unit, e, damage * bounceMult, "physical");
+        if (this.vfx && battle === this.getCurrentlyViewedBattle() && !battle.isHeadless) {
+          this.vfx.spawnProjectile(target.x, target.y, e.x, e.y, "#fbbf24", 3.5, 0.16);
+        }
+      });
+    }
 
     // 루난의 허리케인: 주변 다른 적 1명에게 75% 물리 피해 탄환 발사
     if (unit.hasRunaan) {
@@ -6233,7 +7446,7 @@ class TFTGame {
     }
 
     // 5코스트 궁극기 및 대형 스킬 시전 시 화면 진동 (현재 보고 있는 결투장만)
-    if (battle === this.getCurrentlyViewedBattle() && ["sett", "leeSin", "galio", "warwick", "sejuani"].includes(unit.champ.id)) {
+    if (battle === this.getCurrentlyViewedBattle() && ["sett", "leesin", "galio", "warwick", "sejuani", "ahri", "yone", "aatrox"].includes(unit.champ.id)) {
       document.body.classList.add("screen-shake");
       setTimeout(() => document.body.classList.remove("screen-shake"), 300);
     }
@@ -6242,12 +7455,49 @@ class TFTGame {
     this.spawnChampionSpecialVFX(battle, unit, target);
 
     // 챔피언 특성에 맞는 박진감 넘치는 스킬 효과음
-    const slamChamps = ["sett", "leeSin", "galio"];
-    const slashChamps = ["yasuo", "yone", "katarina", "garen", "diana"];
+    const slamChamps = ["sett", "leesin", "galio", "ahri", "aatrox"];
+    const slashChamps = ["yasuo", "yone", "katarina", "garen", "diana", "riven", "akali"];
     const soundType = slamChamps.includes(unit.champ.id) ? "slam" : slashChamps.includes(unit.champ.id) ? "slash" : "burst";
     if (battle.audio) battle.audio.playSkillSound(soundType);
 
+    // 영혼 (Spirit): 최초 스킬 시전 시 모든 아군 공격 속도 증가!
+    const spiritTier = battle.sides[unit.side] ? battle.sides[unit.side].spiritTier : -1;
+    if (spiritTier >= 0 && unit.champ.traits.includes("spirit") && !unit.spiritCasted) {
+      unit.spiritCasted = true;
+      const asBuff = spiritTier >= 1 ? 0.40 : 0.20;
+      battle.units.filter(u => u.side === unit.side && u.hp > 0).forEach(ally => {
+        ally.as = Math.min(5.0, ally.as + (ally.baseAs || 0.7) * asBuff);
+      });
+      this.spawnDamagePopup(unit.x, unit.y - 32, `🌸 영혼 공속 +${Math.round(asBuff * 100)}%!`, "magic", battle);
+      if (this.vfx && battle === this.getCurrentlyViewedBattle() && !battle.isHeadless) {
+        this.vfx.spawnRing(unit.x, unit.y, "#f472b6", 150, 0.55, 4);
+      }
+    }
+
+    // 요술사 (Mage): 스킬 2회 연속 시전 (더블 캐스팅!)
+    const mageTier = battle.sides[unit.side] ? battle.sides[unit.side].mageTier : -1;
+    const isMageDouble = (mageTier >= 0 && unit.champ.traits.includes("mage") && !unit._isSecondCast);
+    const savedAp = unit.ap;
+    if (isMageDouble) {
+      unit.ap = Math.round((unit.ap || 0) + (mageTier >= 1 ? 25 : -15));
+    }
+
     unit.champ.skill(unit, target, battle);
+
+    if (isMageDouble) {
+      unit.ap = savedAp;
+      battle.schedule(260, () => {
+        if (unit.hp > 0 && !unit.isSittingUp && !unit.isBanished && !unit.isReviving) {
+          const secondTarget = (target && target.hp > 0) ? target : this.findTarget(battle, unit);
+          if (secondTarget) {
+            unit._isSecondCast = true;
+            this.spawnDamagePopup(unit.x, unit.y - 26, "🔮 이중 시전!", "magic", battle);
+            unit.champ.skill(unit, secondTarget, battle);
+            unit._isSecondCast = false;
+          }
+        }
+      });
+    }
 
     // 블루 버프: 스킬 시전 후 마나 20 반환
     if (unit.hasBlueBuff) {
@@ -6258,7 +7508,7 @@ class TFTGame {
     if (unit.hasLuden && target) {
       const ludenTargets = battle.getEnemiesInRange(target, 2, 3);
       ludenTargets.forEach(t => this.dealDamage(battle, unit, t, 180, "magic"));
-      this.spawnBurstEffect(target.x, target.y, "🌊", 600);
+      this.spawnBurstEffect(target.x, target.y, "🌊", 600, battle);
     }
 
     // 이온 충격기 카운터: 주변 2칸 내의 적 이온 착용자가 있다면 소모 마나의 225% 마법 피해 피격
@@ -6266,7 +7516,7 @@ class TFTGame {
     if (nearbyEnemyIonics.length > 0 && unit.champ.maxMana > 0) {
       const zappedDmg = (unit.champ.maxMana || 100) * 2.25;
       this.dealDamage(battle, nearbyEnemyIonics[0], unit, zappedDmg, "magic");
-      this.spawnBurstEffect(unit.x, unit.y, "⚡", 600);
+      this.spawnBurstEffect(unit.x, unit.y, "⚡", 600, battle);
     }
   }
 
@@ -6359,17 +7609,51 @@ class TFTGame {
       this.dom.boardGrid.appendChild(vfx);
       setTimeout(() => vfx.remove(), 1000);
       this.spawnShockwave(caster.x, caster.y, "#c084fc", 180);
-    } else if (cid === "leeSin") {
-      // 리 신: 강력한 전광 킥 충격파
-      this.spawnShockwave(tx, ty, "#eab308", 240);
-      this.spawnBurstEffect(tx, ty, "⚡🥋⚡", 900);
+    } else if (cid === "leesin") {
+      // 리 신: 용의 분노 전광 킥 충격파 + 캔버스 빔
+      this.spawnShockwave(tx, ty, "#eab308", 240, battle);
+      this.spawnBurstEffect(tx, ty, "⚡🥋⚡", 900, battle);
+      if (this.vfx) {
+        this.vfx.spawnBeam(caster.x, caster.y, tx, ty, "#fbbf24", 10, 0.35);
+        this.vfx.spawnBurst(tx, ty, "#fde047", 18, 170, 0.5);
+      }
+    } else if (cid === "ahri") {
+      // 아리: 영혼의 꽃 초대형 영혼 폭탄
+      this.spawnShockwave(tx, ty, "#ec4899", 260, battle);
+      if (this.vfx) {
+        this.vfx.spawnProjectile(caster.x, caster.y, tx, ty, "#f472b6", 12, 0.3);
+        this.vfx.spawnRing(tx, ty, "#f472b6", 150, 0.55, 5);
+        this.vfx.spawnBurst(tx, ty, "#f9a8d4", 22, 180, 0.55);
+      }
+    } else if (cid === "yone") {
+      // 요네: 운명봉인 붉은 검기 돌진
+      if (this.vfx) {
+        this.vfx.spawnBeam(caster.x, caster.y, tx, ty, "#f43f5e", 11, 0.35);
+        this.vfx.spawnRing(tx, ty, "#e11d48", 120, 0.45, 4);
+        this.vfx.spawnBurst(tx, ty, "#fda4af", 18, 160, 0.45);
+      }
+    } else if (cid === "aatrox") {
+      // 아트록스: 지옥사슬 끌어당김 & 붉은 지면 강타
+      this.spawnShockwave(caster.x, caster.y, "#dc2626", 220, battle);
+      if (this.vfx) {
+        this.vfx.spawnRing(caster.x, caster.y, "#ef4444", 130, 0.5, 4.5);
+        this.vfx.spawnBurst(caster.x, caster.y, "#f87171", 16, 150, 0.45);
+      }
     } else if (cid === "annie") {
       // 애니: 거대한 화염 폭풍
-      this.spawnShockwave(tx, ty, "#f97316", 220);
-      this.spawnBurstEffect(tx, ty, "🔥🔥🔥", 900);
+      this.spawnShockwave(tx, ty, "#f97316", 220, battle);
+      this.spawnBurstEffect(tx, ty, "🔥🔥🔥", 900, battle);
+      if (this.vfx) {
+        this.vfx.spawnBurst(tx, ty, "#fb923c", 16, 140, 0.45);
+      }
     } else {
-      // 기본: 화려한 속성 충격파 + 대형 이펙트
-      this.spawnShockwave(tx, ty, caster.champ.color || "#38bdf8", 180);
+      // 기본: 캔버스 링 + 파티클 버스트
+      const col = caster.champ.color || "#38bdf8";
+      this.spawnShockwave(tx, ty, col, 180, battle);
+      if (this.vfx) {
+        this.vfx.spawnRing(tx, ty, col, 85, 0.38, 3);
+        this.vfx.spawnBurst(tx, ty, col, 10, 120, 0.38);
+      }
     }
   }
 
@@ -6463,11 +7747,21 @@ class TFTGame {
     if (defender.hasBloodthirster && !defender.btShieldUsed && (defender.hp - hpDamage) <= defender.maxHp * 0.4) {
       defender.btShieldUsed = true;
       defender.shield += 375;
-      this.spawnDamagePopup(defender.x, defender.y - 20, "피바라기 실드 +375", "heal");
+      defender.healShield = (defender.healShield || 0) + 375;
+      this.spawnDamagePopup(defender.x, defender.y - 20, "피바라기 실드 +375", "heal", battle);
     }
 
     defender.hp -= hpDamage;
-    if (amount >= 1) this.spawnDamagePopup(defender.x, defender.y, Math.round(amount), type);
+    // 딜량 미터기 통계 누적
+    if (attacker && amount > 0) {
+      if (type === "physical") attacker.dmgPhysical = (attacker.dmgPhysical || 0) + amount;
+      else if (type === "magic") attacker.dmgMagic = (attacker.dmgMagic || 0) + amount;
+      else attacker.dmgTrue = (attacker.dmgTrue || 0) + amount;
+    }
+    if (defender && amount > 0) {
+      defender.dmgTaken = (defender.dmgTaken || 0) + amount;
+    }
+    if (amount >= 1) this.spawnDamagePopup(defender.x, defender.y, Math.round(amount), type, battle);
 
     // 피격 시 마나 충전
     if (defender.maxMana > 0) {
@@ -6495,21 +7789,42 @@ class TFTGame {
 
     // 사망 시 처리
     if (defender.hp <= 0) {
+      // 0. 질리언 시간 역행(Chronoshift) 부활
+      if (defender.hasChronoshift) {
+        defender.hasChronoshift = false;
+        defender.isReviving = true;
+        defender.hp = 1;
+        defender.stunnedUntil = now + 1500;
+        const revHp = defender.chronoshiftHp || 500;
+        this.spawnBurstEffect(defender.x, defender.y, "⏳", 1500, battle);
+        this.spawnDamagePopup(defender.x, defender.y - 30, "시간 역행 부활 중...", "heal", battle);
+        battle.schedule(1500, () => {
+          defender.isReviving = false;
+          defender.hp = Math.min(defender.maxHp, revHp);
+          defender.as = Math.min(5.0, defender.as * 1.4);
+          defender.stunnedUntil = 0;
+          defender.healShield = (defender.healShield || 0) + revHp;
+          this.spawnBurstEffect(defender.x, defender.y, "⏳✨", 800, battle);
+          this.spawnDamagePopup(defender.x, defender.y - 30, "시간 역행 부활!", "heal", battle);
+        });
+        return amount;
+      }
+
       // 1. 수호천사(GA) 부활 (1회 한정: 2초 후 400 HP로 부활)
       if (defender.hasGA && !defender.gaUsed) {
         defender.gaUsed = true;
         defender.isReviving = true;
         defender.hp = 1;
         defender.stunnedUntil = now + 2000;
-        this.spawnBurstEffect(defender.x, defender.y, "👼", 2000);
-        this.spawnDamagePopup(defender.x, defender.y - 30, "수호천사 부활 중...", "heal");
+        this.spawnBurstEffect(defender.x, defender.y, "👼", 2000, battle);
+        this.spawnDamagePopup(defender.x, defender.y - 30, "수호천사 부활 중...", "heal", battle);
 
         battle.schedule(2000, () => {
           defender.isReviving = false;
           defender.hp = 400;
           defender.stunnedUntil = 0;
-          this.spawnBurstEffect(defender.x, defender.y, "✨", 800);
-          this.spawnDamagePopup(defender.x, defender.y - 30, "수호천사 부활!", "heal");
+          this.spawnBurstEffect(defender.x, defender.y, "✨", 800, battle);
+          this.spawnDamagePopup(defender.x, defender.y - 30, "수호천사 부활!", "heal", battle);
         });
         return amount;
       }
@@ -6754,7 +8069,12 @@ class TFTGame {
       battle.units.push(galio);
 
       // 낙하 시 주변 적 광역 피해 & 기절
-      this.spawnBurstEffect(cx, cy, "💥", 900);
+      this.spawnBurstEffect(cx, cy, "💥", 900, battle);
+      if (this.vfx && battle === this.getCurrentlyViewedBattle() && !battle.isHeadless) {
+        this.vfx.spawnRing(cx, cy, "#ef4444", 190, 0.65, 6);
+        this.vfx.spawnRing(cx, cy, "#fbbf24", 130, 0.5, 4);
+        this.vfx.spawnBurst(cx, cy, "#f59e0b", 28, 200, 0.6);
+      }
       battle.getEnemiesInRange(galio, 2.2, 99).forEach(e => {
         this.dealDamage(battle, galio, e, isLord ? 200 : 100, "magic");
         e.stunnedUntil = battle.currentTime + (isLord ? 2500 : 1500);
@@ -6821,6 +8141,10 @@ class TFTGame {
       el.classList.toggle("sitting-up", u.isSittingUp);
       el.classList.toggle("true-damage", !!u.trueDamage);
     });
+
+    // 실시간 전투 딜량 미터기 갱신
+    this.lastBattleSnapshot = battle;
+    this.renderDamageMeter(battle);
   }
 
   spawnDamagePopup(x, y, text, type = "physical", battle = null) {

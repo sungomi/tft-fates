@@ -47,15 +47,23 @@ export const LEVEL_EXP = {
   9: 999
 };
 
+export const CHOSEN_STAT_PROFILES = {
+  hp: { label: "체력 +400", hp: 400, ad: 0, ap: 0, manaReduction: 0 },
+  ap: { label: "주문력 +30", hp: 0, ad: 0, ap: 30, manaReduction: 0 },
+  ad: { label: "공격력 +25", hp: 0, ad: 25, ap: 0, manaReduction: 0 },
+  mana: { label: "마나 소모 -25%", hp: 0, ad: 0, ap: 0, manaReduction: 0.25 }
+};
+
 export const TRAITS = {
   cultist: {
     name: "광신도",
     enName: "Cultist",
     icon: "👁️",
-    desc: "아군의 총 체력이 감소하면 광신도들의 군주 '갈리오'가 하늘에서 소환되어 전장을 강타합니다.",
+    desc: "아군의 총 체력이 50% 이하로 감소하면 광신도들의 군주 '갈리오'가 하늘에서 소환되어 전장을 강타합니다.",
     thresholds: [
       { count: 3, effect: "폭군 갈리오 소환 (체력 1400, 광역 기절 1.5초)" },
-      { count: 6, effect: "마왕 갈리오 소환 (체력 2800, 강력한 광역 강타 & 기절 2.5초)" }
+      { count: 6, effect: "마왕 갈리오 소환 (체력 2800, 광역 강타 & 기절 2.5초)" },
+      { count: 9, effect: "지배자 갈리오 소환 (체력 4800, 전장 초토화 강타 & 기절 3초)" }
     ]
   },
   moonlight: {
@@ -73,7 +81,8 @@ export const TRAITS = {
     icon: "🎲",
     desc: "전투에서 승리할 때마다 보너스 골드 구체를 획득합니다. 패배할 때마다 행운 스택이 쌓이며, 연패를 끊고 승리하면 대박 잭팟 보상이 터집니다!",
     thresholds: [
-      { count: 3, effect: "승리 시 보너스 골드 및 연패 보상 잭팟" }
+      { count: 3, effect: "승리 시 보너스 골드 및 연패 보상 잭팟" },
+      { count: 6, effect: "승리 시 대박 골드 & 희귀 아이템 추가 드롭" }
     ]
   },
   warlord: {
@@ -103,9 +112,9 @@ export const TRAITS = {
     icon: "✨",
     desc: "6회 공격하거나 체력이 50% 이하가 되면 모든 군중 제어 효과를 해제하고, 받는 피해 50% 감소 및 고정 피해를 입힙니다.",
     thresholds: [
-      { count: 2, effect: "4초 동안 신성 상태 지속" },
-      { count: 4, effect: "7초 동안 신성 상태 지속" },
-      { count: 6, effect: "10초 동안 신성 상태 지속" }
+      { count: 2, effect: "4초 동안 신성 승천 상태 지속" },
+      { count: 4, effect: "7초 동안 신성 승천 상태 지속" },
+      { count: 6, effect: "10초 동안 신성 승천 상태 지속" }
     ]
   },
   theBoss: {
@@ -116,16 +125,101 @@ export const TRAITS = {
     thresholds: [
       { count: 1, effect: "체력 40% 이하 시 윗몸일으키기로 풀피 회복 & 고정 피해 복귀" }
     ]
+  },
+  spirit: {
+    name: "영혼",
+    enName: "Spirit",
+    icon: "🌸",
+    desc: "영혼 챔피언이 전투에서 처음 스킬을 시전하면, 모든 아군의 공격 속도가 영혼의 꽃 기운으로 대폭 증가합니다.",
+    thresholds: [
+      { count: 2, effect: "모든 아군 공격 속도 +20% (최초 스킬 시전 시)" },
+      { count: 4, effect: "모든 아군 공격 속도 +40% (최초 스킬 시전 시)" }
+    ]
+  },
+  elderwood: {
+    name: "나무정령",
+    enName: "Elderwood",
+    icon: "🌿",
+    desc: "전투 중 2초마다 모든 나무정령 챔피언이 성장하여 방어력, 마법 저항력, 공격력, 주문력이 중첩 증가합니다 (최대 5회).",
+    thresholds: [
+      { count: 3, effect: "2초마다 방어력/마저 +15, 공격력/주문력 +5" },
+      { count: 6, effect: "2초마다 방어력/마저 +30, 공격력/주문력 +12" }
+    ]
+  },
+  dusk: {
+    name: "황혼",
+    enName: "Dusk",
+    icon: "🌆",
+    desc: "황혼의 기운이 모든 아군의 주문력을 증가시키며, 황혼 챔피언은 추가 주문력을 얻습니다.",
+    thresholds: [
+      { count: 2, effect: "모든 아군 주문력 +20" },
+      { count: 4, effect: "모든 아군 주문력 +20, 황혼 챔피언 추가 +50" },
+      { count: 6, effect: "모든 아군 주문력 +40, 황혼 챔피언 추가 +80" }
+    ]
+  },
+  assassin: {
+    name: "암살자",
+    enName: "Assassin",
+    icon: "🗡️",
+    desc: "전투 시작 시 적 후방으로 도약합니다. 암살자의 스킬에 치명타가 적용되며 추가 치명타 확률과 치명타 피해를 얻습니다.",
+    thresholds: [
+      { count: 2, effect: "치명타 확률 +15%, 치명타 피해 +30%" },
+      { count: 4, effect: "치명타 확률 +30%, 치명타 피해 +60%" },
+      { count: 6, effect: "치명타 확률 +50%, 치명타 피해 +90%" }
+    ]
+  },
+  mage: {
+    name: "요술사",
+    enName: "Mage",
+    icon: "🔮",
+    desc: "요술사는 스킬을 2회 연속 시전하며 총 주문력이 조정됩니다.",
+    thresholds: [
+      { count: 3, effect: "스킬 2회 시전 (주문력 85% 적용)" },
+      { count: 6, effect: "스킬 2회 시전 (주문력 125% 적용)" }
+    ]
+  },
+  vanguard: {
+    name: "선봉대",
+    enName: "Vanguard",
+    icon: "🛡️",
+    desc: "선봉대 챔피언은 대폭 증가한 방어력을 얻습니다.",
+    thresholds: [
+      { count: 2, effect: "방어력 +100" },
+      { count: 4, effect: "방어력 +250" },
+      { count: 6, effect: "방어력 +500" }
+    ]
+  },
+  brawler: {
+    name: "싸움꾼",
+    enName: "Brawler",
+    icon: "🥊",
+    desc: "싸움꾼 챔피언은 막대한 추가 최대 체력을 얻습니다.",
+    thresholds: [
+      { count: 2, effect: "최대 체력 +400" },
+      { count: 4, effect: "최대 체력 +800" },
+      { count: 6, effect: "최대 체력 +1400" }
+    ]
+  },
+  sharpshooter: {
+    name: "명사수",
+    enName: "Sharpshooter",
+    icon: "🎯",
+    desc: "명사수의 기본 공격이 주변 적에게 도탄되어 추가 피해를 입힙니다.",
+    thresholds: [
+      { count: 2, effect: "주변 적 1명에게 45% 피해로 도탄" },
+      { count: 4, effect: "주변 적 2명에게 65% 피해로 도탄" }
+    ]
   }
 };
 
 export const CHAMPIONS = [
-  // 1코스트
+  // ================= 1코스트 (9명) =================
   {
     id: "yasuo",
     name: "야스오",
     cost: 1,
     traits: ["duelist"],
+    chosenBonus: "ad",
     icon: "🌪️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Yasuo.png",
     color: "#6b8af7",
@@ -137,7 +231,7 @@ export const CHAMPIONS = [
     range: 1,
     armor: 30,
     skillName: "강철 폭풍",
-    skillDesc: "대상에게 180/200/220%의 물리 피해를 입히는 검기를 발사합니다.",
+    skillDesc: "대상에게 180/210/240%의 물리 피해를 입히는 검기를 발사합니다.",
     skill: (caster, target, battle) => {
       battle.dealDamage(caster, target, caster.ad * (1.8 + caster.star * 0.3), "physical");
       battle.spawnEffect(target.x, target.y, "🌪️", 600);
@@ -148,7 +242,8 @@ export const CHAMPIONS = [
     id: "diana",
     name: "다이애나",
     cost: 1,
-    traits: ["moonlight"],
+    traits: ["moonlight", "assassin"],
+    chosenBonus: "ap",
     icon: "🌙",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Diana.png",
     color: "#a0b2d6",
@@ -164,6 +259,7 @@ export const CHAMPIONS = [
     skill: (caster, target, battle) => {
       const shieldAmount = 200 * caster.star;
       caster.shield += shieldAmount;
+      if (battle.recordShield) battle.recordShield(caster, shieldAmount);
       battle.spawnEffect(caster.x, caster.y, "🛡️", 800);
       battle.dealDamage(caster, target, 90 * caster.star, "magic");
       battle.audio.playSkillSound("shield");
@@ -173,7 +269,8 @@ export const CHAMPIONS = [
     id: "tf",
     name: "트위스티드 페이트",
     cost: 1,
-    traits: ["cultist"],
+    traits: ["cultist", "mage"],
+    chosenBonus: "ap",
     icon: "🃏",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/TwistedFate.png",
     color: "#9c27b0",
@@ -199,7 +296,8 @@ export const CHAMPIONS = [
     id: "garen",
     name: "가렌",
     cost: 1,
-    traits: ["warlord"],
+    traits: ["warlord", "vanguard"],
+    chosenBonus: "hp",
     icon: "🗡️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Garen.png",
     color: "#4caf50",
@@ -209,9 +307,9 @@ export const CHAMPIONS = [
     ad: 50,
     as: 0.6,
     range: 1,
-    armor: 40,
+    armor: 45,
     skillName: "심판",
-    skillDesc: "칼을 들고 회전하며 마법 피해 감소 효과를 얻고 주변 모든 적에게 지속 마법 피해를 입힙니다.",
+    skillDesc: "칼을 들고 회전하며 주변 모든 적에게 지속 마법 피해를 입힙니다.",
     skill: (caster, target, battle) => {
       const enemies = battle.getEnemiesInRange(caster, 1.8, 4);
       enemies.forEach(e => {
@@ -226,6 +324,7 @@ export const CHAMPIONS = [
     name: "리산드라",
     cost: 1,
     traits: ["moonlight"],
+    chosenBonus: "ap",
     icon: "❄️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Lissandra.png",
     color: "#4dd0e1",
@@ -247,13 +346,117 @@ export const CHAMPIONS = [
       battle.audio.playSkillSound("frost");
     }
   },
+  {
+    id: "elise",
+    name: "엘리스",
+    cost: 1,
+    traits: ["cultist"],
+    chosenBonus: "hp",
+    icon: "🕷️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Elise.png",
+    color: "#be123c",
+    hp: 600,
+    maxMana: 75,
+    startMana: 0,
+    ad: 45,
+    as: 0.65,
+    range: 2,
+    armor: 35,
+    skillName: "거미 형태",
+    skillDesc: "거미로 변신해 최대 체력을 대폭 늘리고 기본 공격 시 체력을 회복합니다.",
+    skill: (caster, target, battle) => {
+      const bonusHp = Math.round(caster.maxHp * (0.35 + caster.star * 0.08));
+      caster.maxHp += bonusHp;
+      caster.hp = Math.min(caster.maxHp, caster.hp + bonusHp);
+      caster.lifesteal = Math.max(caster.lifesteal || 0, 0.35);
+      if (battle.recordHeal) battle.recordHeal(caster, bonusHp);
+      battle.spawnEffect(caster.x, caster.y, "🕷️", 700);
+      battle.audio.playSkillSound("burst");
+    }
+  },
+  {
+    id: "maokai",
+    name: "마오카이",
+    cost: 1,
+    traits: ["elderwood", "brawler"],
+    chosenBonus: "hp",
+    icon: "🌳",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Maokai.png",
+    color: "#15803d",
+    hp: 700,
+    maxMana: 75,
+    startMana: 0,
+    ad: 55,
+    as: 0.55,
+    range: 1,
+    armor: 40,
+    skillName: "덤불 주먹",
+    skillDesc: "전방 지면을 강타해 주변 적에게 마법 피해를 입히고 공격 속도를 둔화시킵니다.",
+    skill: (caster, target, battle) => {
+      const enemies = battle.getEnemiesInRange(caster, 1.8, 3);
+      enemies.forEach(e => {
+        battle.dealDamage(caster, e, 140 * caster.star, "magic");
+        e.as = Math.max(0.35, e.as * 0.75);
+        battle.spawnEffect(e.x, e.y, "🌿", 600);
+      });
+      battle.audio.playSkillSound("slam");
+    }
+  },
+  {
+    id: "vayne",
+    name: "베인",
+    cost: 1,
+    traits: ["dusk", "sharpshooter"],
+    chosenBonus: "ad",
+    icon: "🏹",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Vayne.png",
+    color: "#4338ca",
+    hp: 500,
+    maxMana: 0,
+    startMana: 0,
+    ad: 48,
+    as: 0.8,
+    range: 4,
+    armor: 20,
+    skillName: "은화살 (패시브)",
+    skillDesc: "매 3번째 기본 공격마다 대상에게 강력한 고정 피해를 추가로 입힙니다.",
+    skill: (caster, target, battle) => {}
+  },
+  {
+    id: "nidalee",
+    name: "니달리",
+    cost: 1,
+    traits: ["warlord", "sharpshooter"],
+    chosenBonus: "ap",
+    icon: "🐆",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Nidalee.png",
+    color: "#ca8a04",
+    hp: 550,
+    maxMana: 75,
+    startMana: 20,
+    ad: 45,
+    as: 0.7,
+    range: 4,
+    armor: 25,
+    skillName: "창 투척",
+    skillDesc: "가장 먼 적에게 창을 던져 거리에 비례한 강력한 마법 피해를 입힙니다.",
+    skill: (caster, target, battle) => {
+      const far = battle.getFarthestEnemy(caster) || target;
+      if (far) {
+        battle.dealDamage(caster, far, 210 * caster.star, "magic");
+        battle.spawnEffect(far.x, far.y, "✨", 600);
+      }
+      battle.audio.playSkillSound("slash");
+    }
+  },
 
-  // 2코스트
+  // ================= 2코스트 (8명) =================
   {
     id: "sylas",
     name: "사일러스",
     cost: 2,
-    traits: ["moonlight"],
+    traits: ["moonlight", "brawler"],
+    chosenBonus: "hp",
     icon: "⛓️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Sylas.png",
     color: "#795548",
@@ -279,7 +482,8 @@ export const CHAMPIONS = [
     id: "annie",
     name: "애니",
     cost: 2,
-    traits: ["fortune"],
+    traits: ["fortune", "mage"],
+    chosenBonus: "hp",
     icon: "🔥",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Annie.png",
     color: "#ff5722",
@@ -293,7 +497,9 @@ export const CHAMPIONS = [
     skillName: "소각 & 용암 방패",
     skillDesc: "전방 원뿔 형태의 적들에게 화염 피해를 입히고 자신에게 거대한 보호막을 씌웁니다.",
     skill: (caster, target, battle) => {
-      caster.shield += 300 * caster.star;
+      const sh = 300 * caster.star;
+      caster.shield += sh;
+      if (battle.recordShield) battle.recordShield(caster, sh);
       const targets = battle.getEnemiesInRange(target, 1.5, 3, caster.side);
       targets.forEach(t => {
         battle.dealDamage(caster, t, 180 * caster.star, "magic");
@@ -307,6 +513,7 @@ export const CHAMPIONS = [
     name: "잭스",
     cost: 2,
     traits: ["divine", "duelist"],
+    chosenBonus: "hp",
     icon: "🏮",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Jax.png",
     color: "#fbc02d",
@@ -318,7 +525,7 @@ export const CHAMPIONS = [
     range: 1,
     armor: 40,
     skillName: "반격",
-    skillDesc: "2초간 모든 기본 공격을 회피한 후, 주변 모든 적을 1.5초간 기절시키고 마법 피해를 입힙니다.",
+    skillDesc: "2초간 회피율이 상승한 후 주변 모든 적을 1.5초간 기절시키고 마법 피해를 입힙니다.",
     skill: (caster, target, battle) => {
       const targets = battle.getEnemiesInRange(caster, 1.5, 4);
       targets.forEach(t => {
@@ -333,7 +540,8 @@ export const CHAMPIONS = [
     id: "pyke",
     name: "파이크",
     cost: 2,
-    traits: ["cultist"],
+    traits: ["cultist", "assassin"],
+    chosenBonus: "mana",
     icon: "🦈",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Pyke.png",
     color: "#00897b",
@@ -362,13 +570,139 @@ export const CHAMPIONS = [
       battle.audio.playSkillSound("water");
     }
   },
+  {
+    id: "teemo",
+    name: "티모",
+    cost: 2,
+    traits: ["spirit", "sharpshooter"],
+    chosenBonus: "ap",
+    icon: "🍄",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Teemo.png",
+    color: "#ec4899",
+    hp: 550,
+    maxMana: 60,
+    startMana: 0,
+    ad: 50,
+    as: 0.75,
+    range: 4,
+    armor: 20,
+    skillName: "포자 구름 다트",
+    skillDesc: "영혼의 독 포자를 발사해 대상과 주변 적들에게 마법 피해를 입히고 1.5초간 기절시킵니다.",
+    skill: (caster, target, battle) => {
+      const targets = battle.getEnemiesInRange(target, 1.6, 3, caster.side);
+      targets.forEach(t => {
+        battle.dealDamage(caster, t, 185 * caster.star, "magic");
+        t.stunnedUntil = Math.max(t.stunnedUntil || 0, battle.currentTime + 1200);
+        battle.spawnEffect(t.x, t.y, "🌸", 650);
+      });
+      battle.audio.playSkillSound("burst");
+    }
+  },
+  {
+    id: "hecarim",
+    name: "헤카림",
+    cost: 2,
+    traits: ["elderwood", "vanguard"],
+    chosenBonus: "hp",
+    icon: "🐎",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Hecarim.png",
+    color: "#059669",
+    hp: 800,
+    maxMana: 110,
+    startMana: 50,
+    ad: 55,
+    as: 0.55,
+    range: 1,
+    armor: 45,
+    skillName: "공포의 망령",
+    skillDesc: "주변 적들의 생명력을 흡수해 마법 피해를 입히고 자신의 체력을 회복합니다.",
+    skill: (caster, target, battle) => {
+      const targets = battle.getEnemiesInRange(caster, 1.8, 4);
+      let healTotal = 0;
+      targets.forEach(t => {
+        battle.dealDamage(caster, t, 145 * caster.star, "magic");
+        healTotal += 110 * caster.star;
+      });
+      if (healTotal > 0) {
+        const actual = Math.min(caster.maxHp - caster.hp, healTotal);
+        caster.hp += actual;
+        if (battle.recordHeal) battle.recordHeal(caster, actual);
+      }
+      battle.spawnEffect(caster.x, caster.y, "🌿💚", 700);
+      battle.audio.playSkillSound("burst");
+    }
+  },
+  {
+    id: "thresh",
+    name: "쓰레쉬",
+    cost: 2,
+    traits: ["dusk", "vanguard"],
+    chosenBonus: "mana",
+    icon: "⛓️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Thresh.png",
+    color: "#0d9488",
+    hp: 750,
+    maxMana: 100,
+    startMana: 50,
+    ad: 55,
+    as: 0.55,
+    range: 2,
+    armor: 50,
+    skillName: "어둠의 통로",
+    skillDesc: "체력이 가장 낮은 아군에게 랜턴을 던져 주변 아군에게 강력한 보호막을 부여합니다.",
+    skill: (caster, target, battle) => {
+      const allies = battle.units.filter(u => u.side === caster.side && u.hp > 0);
+      allies.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+      const shieldVal = 260 * caster.star;
+      allies.slice(0, 2).forEach(a => {
+        a.shield += shieldVal;
+        if (battle.recordShield) battle.recordShield(caster, shieldVal);
+        battle.spawnEffect(a.x, a.y, "🏮🛡️", 750);
+      });
+      battle.audio.playSkillSound("shield");
+    }
+  },
+  {
+    id: "lulu",
+    name: "룰루",
+    cost: 2,
+    traits: ["elderwood", "mage"],
+    chosenBonus: "mana",
+    icon: "🧚",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Lulu.png",
+    color: "#a855f7",
+    hp: 550,
+    maxMana: 120,
+    startMana: 60,
+    ad: 45,
+    as: 0.65,
+    range: 3,
+    armor: 25,
+    skillName: "급성장",
+    skillDesc: "체력이 가장 낮은 아군을 거대화시켜 최대 체력을 증가시키고 주변 적을 1.5초간 띄웁니다.",
+    skill: (caster, target, battle) => {
+      const allies = battle.units.filter(u => u.side === caster.side && u.hp > 0);
+      allies.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+      const ally = allies[0] || caster;
+      const bonus = 300 * caster.star;
+      ally.maxHp += bonus;
+      ally.hp = Math.min(ally.maxHp, ally.hp + bonus);
+      if (battle.recordHeal) battle.recordHeal(caster, bonus);
+      battle.spawnEffect(ally.x, ally.y, "✨🧚", 750);
+      battle.getEnemiesInRange(ally, 1.6, 3, caster.side).forEach(e => {
+        e.stunnedUntil = Math.max(e.stunnedUntil || 0, battle.currentTime + 1500);
+      });
+      battle.audio.playSkillSound("burst");
+    }
+  },
 
-  // 3코스트
+  // ================= 3코스트 (7명) =================
   {
     id: "katarina",
     name: "카타리나",
     cost: 3,
-    traits: ["warlord", "fortune"],
+    traits: ["warlord", "fortune", "assassin"],
+    chosenBonus: "ap",
     icon: "🗡️",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Katarina.png",
     color: "#e91e63",
@@ -382,7 +716,6 @@ export const CHAMPIONS = [
     skillName: "죽음의 연꽃 (Death Lotus)",
     skillDesc: "적진 한가운데로 순간이동하여 회전 단검을 난사해 주변 4명에게 강력한 폭풍 마법 피해를 입힙니다.",
     skill: (caster, target, battle) => {
-      // 대상 곁으로 순간이동 후 주변 적에게 단검 폭풍
       caster.x = target.x + (Math.random() - 0.5) * 30;
       caster.y = target.y + (caster.side === "player" ? 35 : -35);
       const targets = battle.getEnemiesInRange(caster, 1.6, 4);
@@ -398,6 +731,7 @@ export const CHAMPIONS = [
     name: "칼리스타",
     cost: 3,
     traits: ["cultist", "duelist"],
+    chosenBonus: "ad",
     icon: "🏹",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Kalista.png",
     color: "#00bfa5",
@@ -412,13 +746,148 @@ export const CHAMPIONS = [
     skillDesc: "대상의 몸에 창을 박습니다. 박힌 창의 피해량이 대상의 남은 체력보다 커지는 순간 즉사시킵니다!",
     skill: (caster, target, battle) => {}
   },
+  {
+    id: "akali",
+    name: "아칼리",
+    cost: 3,
+    traits: ["assassin"],
+    chosenBonus: "ap",
+    icon: "⚡",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Akali.png",
+    color: "#10b981",
+    hp: 650,
+    maxMana: 25,
+    startMana: 0,
+    ad: 60,
+    as: 0.85,
+    range: 1,
+    armor: 25,
+    skillName: "오연투척검",
+    skillDesc: "초고속으로 쿠나이를 투척해 대상에게 치명적인 마법 피해를 입힙니다.",
+    skill: (caster, target, battle) => {
+      battle.dealDamage(caster, target, 195 * caster.star, "magic");
+      battle.spawnEffect(target.x, target.y, "⚡🗡️", 500);
+      battle.audio.playSkillSound("slash");
+    }
+  },
+  {
+    id: "veigar",
+    name: "베이가",
+    cost: 3,
+    traits: ["elderwood", "mage"],
+    chosenBonus: "ap",
+    icon: "✨",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Veigar.png",
+    color: "#7c3aed",
+    hp: 600,
+    maxMana: 55,
+    startMana: 0,
+    ad: 45,
+    as: 0.65,
+    range: 3,
+    armor: 25,
+    skillName: "영원한 꽃 폭발",
+    skillDesc: "체력이 가장 낮은 적에게 영혼 에너지를 폭격합니다. 적을 처치하면 전투 동안 주문력이 영구 증가합니다.",
+    skill: (caster, target, battle) => {
+      const foes = battle.units.filter(u => u.side !== caster.side && u.hp > 0);
+      foes.sort((a, b) => a.hp - b.hp);
+      const victim = foes[0] || target;
+      if (victim) {
+        battle.dealDamage(caster, victim, 280 * caster.star, "magic");
+        battle.spawnEffect(victim.x, victim.y, "🟣💥", 700);
+        if (victim.hp <= 0) {
+          caster.ap = (caster.ap || 0) + 15;
+        }
+      }
+      battle.audio.playSkillSound("burst");
+    }
+  },
+  {
+    id: "kindred",
+    name: "킨드레드",
+    cost: 3,
+    traits: ["spirit"],
+    chosenBonus: "ap",
+    icon: "🐑",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Kindred.png",
+    color: "#f472b6",
+    hp: 650,
+    maxMana: 35,
+    startMana: 0,
+    ad: 65,
+    as: 0.8,
+    range: 3,
+    armor: 25,
+    skillName: "차오르는 공포",
+    skillDesc: "늑대가 대상을 물어뜯어 강력한 마법 피해를 입히고 치유량을 감소시킵니다.",
+    skill: (caster, target, battle) => {
+      battle.dealDamage(caster, target, 240 * caster.star, "magic");
+      battle.spawnEffect(target.x, target.y, "🌸🐺", 600);
+      battle.audio.playSkillSound("slash");
+    }
+  },
+  {
+    id: "jinx",
+    name: "징크스",
+    cost: 3,
+    traits: ["fortune", "sharpshooter"],
+    chosenBonus: "ap",
+    icon: "🚀",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Jinx.png",
+    color: "#3b82f6",
+    hp: 600,
+    maxMana: 50,
+    startMana: 0,
+    ad: 65,
+    as: 0.75,
+    range: 4,
+    armor: 25,
+    skillName: "생선대가리 로켓",
+    skillDesc: "폭발 로켓을 발사해 대상과 주변 적에게 마법 피해를 입히고 1.5초간 기절시킵니다.",
+    skill: (caster, target, battle) => {
+      const targets = battle.getEnemiesInRange(target, 1.5, 3, caster.side);
+      targets.forEach(t => {
+        battle.dealDamage(caster, t, 200 * caster.star, "magic");
+        t.stunnedUntil = Math.max(t.stunnedUntil || 0, battle.currentTime + 1500);
+        battle.spawnEffect(t.x, t.y, "🚀💥", 700);
+      });
+      battle.audio.playSkillSound("slam");
+    }
+  },
+  {
+    id: "nunu",
+    name: "누누와 윌럼프",
+    cost: 3,
+    traits: ["elderwood", "brawler"],
+    chosenBonus: "hp",
+    icon: "❄️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Nunu.png",
+    color: "#0284c7",
+    hp: 850,
+    maxMana: 85,
+    startMana: 30,
+    ad: 65,
+    as: 0.55,
+    range: 1,
+    armor: 45,
+    skillName: "잡아먹기",
+    skillDesc: "대상을 물어뜯어 강력한 마법 피해를 입힙니다. 대상의 체력이 누누보다 낮으면 50% 증가된 고정 피해를 입힙니다!",
+    skill: (caster, target, battle) => {
+      const isLower = target.hp < caster.hp;
+      const dmg = (isLower ? 390 : 260) * caster.star;
+      battle.dealDamage(caster, target, dmg, isLower ? "true" : "magic");
+      battle.spawnEffect(target.x, target.y, isLower ? "❄️💀" : "❄️💥", 700);
+      battle.audio.playSkillSound("slam");
+    }
+  },
 
-  // 4코스트
+  // ================= 4코스트 (6명) =================
   {
     id: "warwick",
     name: "워윅",
     cost: 4,
-    traits: ["divine"],
+    traits: ["divine", "brawler"],
+    chosenBonus: "ad",
     icon: "🐺",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Warwick.png",
     color: "#ff9800",
@@ -447,7 +916,8 @@ export const CHAMPIONS = [
     id: "sejuani",
     name: "세주아니",
     cost: 4,
-    traits: ["fortune"],
+    traits: ["fortune", "vanguard"],
+    chosenBonus: "hp",
     icon: "🐗",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Sejuani.png",
     color: "#00acc1",
@@ -474,7 +944,8 @@ export const CHAMPIONS = [
     id: "jhin",
     name: "진",
     cost: 4,
-    traits: ["cultist"],
+    traits: ["cultist", "sharpshooter"],
+    chosenBonus: "ad",
     icon: "🎭",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Jhin.png",
     color: "#d32f2f",
@@ -489,13 +960,102 @@ export const CHAMPIONS = [
     skillDesc: "매 4번째 공격마다 거대한 치명타 탄환을 발사하여 대상의 잃은 체력에 비례한 추가 피해를 입힙니다.",
     skill: (caster, target, battle) => {}
   },
+  {
+    id: "ahri",
+    name: "아리",
+    cost: 4,
+    traits: ["spirit", "mage"],
+    chosenBonus: "ap",
+    icon: "🦊",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Ahri.png",
+    color: "#ec4899",
+    hp: 650,
+    maxMana: 80,
+    startMana: 0,
+    ad: 50,
+    as: 0.75,
+    range: 4,
+    armor: 25,
+    skillName: "영혼 폭탄 (Spirit Bomb)",
+    skillDesc: "영혼의 꽃 에너지를 모아 거대한 구체를 투하하여 넓은 범위의 적에게 막대한 마법 피해를 입힙니다!",
+    skill: (caster, target, battle) => {
+      const enemies = battle.getEnemiesInRange(target, 2.2, 6, caster.side);
+      enemies.forEach(e => {
+        battle.dealDamage(caster, e, 360 * caster.star, "magic");
+        battle.spawnEffect(e.x, e.y, "🌸💥", 850);
+      });
+      battle.audio.playSkillSound("slam");
+    }
+  },
+  {
+    id: "riven",
+    name: "리븐",
+    cost: 4,
+    traits: ["dusk"],
+    chosenBonus: "ap",
+    icon: "⚔️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Riven.png",
+    color: "#14b8a6",
+    hp: 850,
+    maxMana: 25,
+    startMana: 0,
+    ad: 70,
+    as: 0.75,
+    range: 1,
+    armor: 45,
+    skillName: "광휘의 검격",
+    skillDesc: "강력한 보호막을 얻고 전방의 적들에게 황혼 검기를 폭발시켜 마법 피해를 입힙니다.",
+    skill: (caster, target, battle) => {
+      const sh = 260 * caster.star;
+      caster.shield += sh;
+      if (battle.recordShield) battle.recordShield(caster, sh);
+      const enemies = battle.getEnemiesInRange(caster, 1.8, 4);
+      enemies.forEach(e => {
+        battle.dealDamage(caster, e, 210 * caster.star, "magic");
+        battle.spawnEffect(e.x, e.y, "💚⚔️", 650);
+      });
+      battle.audio.playSkillSound("slash");
+    }
+  },
+  {
+    id: "aatrox",
+    name: "아트록스",
+    cost: 4,
+    traits: ["cultist", "vanguard"],
+    chosenBonus: "hp",
+    icon: "😈",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Aatrox.png",
+    color: "#dc2626",
+    hp: 950,
+    maxMana: 120,
+    startMana: 65,
+    ad: 70,
+    as: 0.65,
+    range: 1,
+    armor: 60,
+    skillName: "지옥사슬",
+    skillDesc: "가장 멀리 있는 적 2명을 자신 앞으로 끌어당긴 뒤 대지를 내려쳐 강력한 광역 마법 피해를 입힙니다!",
+    skill: (caster, target, battle) => {
+      const foes = battle.units.filter(u => u.side !== caster.side && u.hp > 0 && !u.isSittingUp && !u.isBanished);
+      foes.sort((a, b) => Math.hypot(b.x - caster.x, b.y - caster.y) - Math.hypot(a.x - caster.x, a.y - caster.y));
+      foes.slice(0, 2).forEach(f => {
+        f.x = caster.x + (Math.random() - 0.5) * 35;
+        f.y = caster.y + (caster.side === "player" ? -35 : 35);
+        battle.dealDamage(caster, f, 280 * caster.star, "magic");
+        f.stunnedUntil = Math.max(f.stunnedUntil || 0, battle.currentTime + 1200);
+        battle.spawnEffect(f.x, f.y, "⛓️🔥", 750);
+      });
+      battle.audio.playSkillSound("slam");
+    }
+  },
 
-  // 5코스트
+  // ================= 5코스트 (4명) =================
   {
     id: "sett",
     name: "세트",
     cost: 5,
-    traits: ["theBoss", "warlord"],
+    traits: ["theBoss", "brawler", "warlord"],
+    chosenBonus: "hp",
     icon: "🥊",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Sett.png",
     color: "#ff1744",
@@ -510,7 +1070,7 @@ export const CHAMPIONS = [
     skillDesc: "주 대상을 붙잡아 공중으로 솟구친 후 적진 가장 밀집된 지역에 내리꽂아 최대 체력 비례 광역 피해를 입힙니다!",
     skill: (caster, target, battle) => {
       battle.spawnEffect(target.x, target.y, "💥🌋", 1000);
-      const splash = battle.getEnemiesInRange(target, 1.5, 6, caster.side);
+      const splash = battle.getEnemiesInRange(target, 1.8, 6, caster.side);
       splash.forEach(s => {
         battle.dealDamage(caster, s, 450 * caster.star, "magic");
       });
@@ -522,6 +1082,7 @@ export const CHAMPIONS = [
     name: "리 신",
     cost: 5,
     traits: ["divine", "duelist"],
+    chosenBonus: "mana",
     icon: "🥋",
     image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/LeeSin.png",
     color: "#ffd700",
@@ -536,7 +1097,6 @@ export const CHAMPIONS = [
     skillDesc: "대상을 강력하게 발로 차 전장 밖으로 날려버립니다. 이미 전장 가장자리에 있던 적은 즉시 장외로 탈락(즉사)합니다!",
     skill: (caster, target, battle) => {
       battle.spawnEffect(target.x, target.y, "🥋⚡", 800);
-      // 가장자리에 있거나 차서 전장 밖으로 날아가면 즉사 (단, 체력 비례로 너무 단단한 대상은 버팀)
       const wasOnEdge = battle.isNearEdge(target);
       const knockedOut = battle.knockback(target, caster, 2);
       if ((wasOnEdge || knockedOut) && target.champ.id !== "galio") {
@@ -545,6 +1105,66 @@ export const CHAMPIONS = [
         battle.dealDamage(caster, target, 300 * caster.star, "magic");
       }
       battle.audio.playSkillSound("kick");
+    }
+  },
+  {
+    id: "yone",
+    name: "요네",
+    cost: 5,
+    traits: ["duelist"],
+    chosenBonus: "ad",
+    icon: "⚔️",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Yone.png",
+    color: "#f43f5e",
+    hp: 1000,
+    maxMana: 70,
+    startMana: 20,
+    ad: 85,
+    as: 0.9,
+    range: 1,
+    armor: 50,
+    skillName: "운명봉인 (Seal Fate)",
+    skillDesc: "전방 경로의 모든 적을 베고 지나가며 광역 마법 피해를 입히고 방어력·마법 저항력을 60% 깎습니다!",
+    skill: (caster, target, battle) => {
+      const enemies = battle.getEnemiesInRange(target, 2.2, 5, caster.side);
+      enemies.forEach(e => {
+        e.armor = Math.round(e.armor * 0.4);
+        e.mr = Math.round(e.mr * 0.4);
+        battle.dealDamage(caster, e, 380 * caster.star, "magic");
+        battle.spawnEffect(e.x, e.y, "⚔️🩸", 800);
+      });
+      battle.audio.playSkillSound("slash");
+    }
+  },
+  {
+    id: "zilean",
+    name: "질리언",
+    cost: 5,
+    traits: ["cultist"],
+    chosenBonus: "mana",
+    icon: "⏳",
+    image: "https://ddragon.leagueoflegends.com/cdn/13.24.1/img/champion/Zilean.png",
+    color: "#38bdf8",
+    hp: 800,
+    maxMana: 140,
+    startMana: 80,
+    ad: 50,
+    as: 0.75,
+    range: 4,
+    armor: 35,
+    skillName: "시간 역행 (Chronoshift)",
+    skillDesc: "체력이 가장 낮은 아군 2명에게 시간 역행 보호막을 걸어 사망 시 부활하고 공격 속도를 증가시킵니다!",
+    skill: (caster, target, battle) => {
+      const allies = battle.units.filter(u => u.side === caster.side && u.hp > 0 && !u.hasChronoshift);
+      allies.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+      allies.slice(0, 2).forEach(a => {
+        a.hasChronoshift = true;
+        a.chronoshiftHp = 450 * caster.star;
+        a.shield += 200 * caster.star;
+        if (battle.recordShield) battle.recordShield(caster, 200 * caster.star);
+        battle.spawnEffect(a.x, a.y, "⏳✨", 900);
+      });
+      battle.audio.playSkillSound("shield");
     }
   }
 ];

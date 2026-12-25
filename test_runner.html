@@ -364,7 +364,8 @@
         assert(!!game, 'Game instance initialized');
         assert(!window.__bootError, 'No boot errors', window.__bootError);
         assert(!!tftData, 'tftData exported');
-        assert(tftData.CHAMPIONS.length === 16, '16 champions loaded');
+        assert(tftData.CHAMPIONS.length === 34, '34 authentic Set 4 Fates champions loaded');
+        assert(Object.keys(tftData.TRAITS).length === 15, '15 authentic Set 4 Fates traits loaded');
         assert(Object.keys(tftData.ITEMS).length === 54, '54 items (9 base + 45 completed) loaded');
         assert(tftData.BASE_ITEMS.length === 9, '9 base items loaded');
         assert(Object.keys(tftData.ITEM_RECIPES).length === 45, '45 item recipes loaded');

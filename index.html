@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="sungomi">
   <title>TFT 시즌 4: 운명 (Fates) - 미니 시뮬레이터</title>
-  <link rel="stylesheet" href="./style.css?v=3.0">
+  <link rel="stylesheet" href="./style.css?v=4.0">
 </head>
 <body>
 
@@ -197,6 +197,9 @@
             <div id="board-grid" class="board-grid">
               <!-- 벌집형 육각(Hexagon) 타일 동적 생성 -->
             </div>
+
+            <!-- 60FPS Canvas 2D 실시간 전투 VFX 오버레이 (투사체, 검기, 충격파, 선택받은 자 오라) -->
+            <canvas id="combat-vfx-canvas" class="combat-vfx-canvas" aria-hidden="true"></canvas>
           </div>
 
           <!-- 3. 하단: 내 대기석 (9칸 성소 석조 제단 트레이) -->
@@ -208,6 +211,21 @@
         </div>
       </div>
     </section>
+
+    <!-- 실시간 전투 딜량 미터기 (TFT 공식 스타일: 물리/마법/고정 피해 분할 바) -->
+    <aside id="damage-meter-panel" class="damage-meter-panel collapsed" aria-label="전투 통계 미터기">
+      <div class="damage-meter-header">
+        <div class="damage-meter-tabs">
+          <button class="dm-tab active" data-mode="dealt" title="입힌 피해량 (물리/마법/고정)">⚔️ 피해</button>
+          <button class="dm-tab" data-mode="taken" title="받은 피해량">🛡️ 방어</button>
+          <button class="dm-tab" data-mode="heal" title="치유 및 보호막">💚 회복</button>
+        </div>
+        <button id="btn-toggle-damage-meter" class="dm-collapse-btn" title="딜량 미터기 접기/펼치기">◀</button>
+      </div>
+      <div id="damage-meter-list" class="damage-meter-list">
+        <div class="dm-empty">전투 시작 시 실시간 통계 표시</div>
+      </div>
+    </aside>
 
     <!-- 우측 플로팅 8인 로비 순위표 (TFT 공식 스타일 원형 플로팅 아바타) -->
     <aside id="scoreboard-panel" class="scoreboard-orb-panel">
@@ -285,11 +303,17 @@
     <!-- 중앙 & 우측: 상단 (골드 캡슐 + 우측 정렬된 등장 확률) + 하단 5장 상점 카드 -->
     <div class="shop-center-wrapper">
       <div class="shop-header-row">
-        <!-- 골드 표시: 챔피언 등장 확률 줄의 좌측에 고급 골드 캡슐로 배치 -->
-        <div id="gold-display" class="tft-gold-capsule" title="현재 보유 골드">
-          <span class="gold-icon">🪙</span>
-          <span class="gold-amount">10</span>
-          <span class="gold-unit">G</span>
+        <!-- 골드 표시 & 연승/연패 배지 -->
+        <div class="gold-and-streak-group">
+          <div id="gold-display" class="tft-gold-capsule" title="현재 보유 골드 (마우스를 올려 다음 라운드 수입 확인)">
+            <span class="gold-icon">🪙</span>
+            <span class="gold-amount">10</span>
+            <span class="gold-unit">G</span>
+          </div>
+          <div id="streak-badge" class="streak-badge neutral" style="display: none;" title="연승 / 연패 보너스 골드">
+            <span class="streak-icon">🔥</span>
+            <span class="streak-num">0</span>
+          </div>
         </div>
 
         <!-- 챔피언 등장 확률: 우측으로 미룸 -->
@@ -385,6 +409,10 @@
     </div>
   </div>
 
+  <!-- 시너지 상세 호버 툴팁 & 챔피언 우클릭 상세 인스펙터 -->
+  <div id="trait-tooltip" class="trait-tooltip" style="display: none;"></div>
+  <div id="champ-inspector" class="champ-inspector" style="display: none;"></div>
+
   <!-- 연출 오버레이 (갈리오 강림 등) -->
   <div id="overlay-container"></div>
 
@@ -392,6 +420,6 @@
   <div id="modal-container"></div>
 
   <!-- 단일 번들 스크립트 (file:// 환경 CORS 호환) -->
-  <script src="./app.js?v=3.0"></script>
+  <script src="./app.js?v=4.0"></script>
 </body>
 </html>

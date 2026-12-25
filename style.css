@@ -492,8 +492,8 @@ body {
    ======================================================== */
 .synergy-orb-panel {
   position: absolute;
-  top: 48px;
-  left: 14px;
+  top: 22px;
+  left: 12px;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -511,11 +511,11 @@ body {
 .synergy-orb-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
   align-items: center;
   pointer-events: auto;
   overflow: visible;
-  padding: 2px 4px;
+  padding: 1px 4px;
 }
 
 .synergy-pager {
@@ -572,12 +572,12 @@ body {
    TFT 시즌 4 아이템 인벤토리 & 툴팁 & 뱃지 UI
    ========================================== */
 .item-inventory-panel {
-  margin-top: 6px;
+  margin-top: 4px;
   background: rgba(15, 23, 42, 0.92);
   border: 1.5px solid rgba(245, 158, 11, 0.35);
   border-radius: 14px;
-  padding: 6px 6px;
-  width: 120px;
+  padding: 5px 5px;
+  width: 116px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -587,24 +587,24 @@ body {
 }
 
 .item-inventory-header {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 900;
   color: #fbbf24;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   letter-spacing: -0.2px;
   white-space: nowrap;
 }
 
 .item-inventory-slots {
   display: grid;
-  grid-template-columns: repeat(2, 52px);
-  grid-template-rows: repeat(5, 52px);
-  gap: 5px;
+  grid-template-columns: repeat(2, 50px);
+  grid-template-rows: repeat(5, 50px);
+  gap: 4px;
 }
 
 .item-slot {
-  width: 52px;
-  height: 52px;
+  width: 50px;
+  height: 50px;
   border-radius: 10px;
   background: rgba(30, 41, 59, 0.7);
   border: 1.5px solid rgba(148, 163, 184, 0.25);
@@ -2668,69 +2668,166 @@ body {
 .shop-card.cost-4 { border-top: 4px solid #9333ea; }
 .shop-card.cost-5 { border-top: 4px solid #d97706; }
 
-/* 선택받은 자 카드 특수 연출 */
+/* 선택받은 자 카드 특수 연출 (TFT 시즌 4 운명: 영혼의 꽃 마젠타-골드 오라) */
 .shop-card.chosen-card {
-  border: 2px solid #d97706 !important;
-  background: linear-gradient(135deg, #1e293b 0%, #312108 100%) !important;
-  box-shadow: 0 0 16px rgba(217, 119, 6, 0.5) !important;
+  border: 2px solid #f472b6 !important;
+  background: linear-gradient(135deg, #2e1065 0%, #4c1d95 50%, #312108 100%) !important;
+  box-shadow: 0 0 18px rgba(244, 114, 182, 0.55), inset 0 0 12px rgba(251, 191, 36, 0.25) !important;
+  animation: chosenCardPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes chosenCardPulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(244, 114, 182, 0.5), 0 0 24px rgba(251, 191, 36, 0.2); }
+  50% { box-shadow: 0 0 22px rgba(244, 114, 182, 0.8), 0 0 32px rgba(251, 191, 36, 0.45); }
 }
 
 .chosen-ribbon {
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
-  top: auto;
-  background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
-  border: 1px solid #fef08a;
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: linear-gradient(135deg, #db2777 0%, #f59e0b 100%);
+  border: 1px solid #fde68a;
   color: #fffbeb;
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 900;
-  padding: 2px 7px;
-  border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.65);
-  z-index: 4;
-  pointer-events: none;
+  padding: 1px 6px;
+  border-radius: 5px;
+  box-shadow: 0 1px 6px rgba(219, 39, 119, 0.65);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: -0.2px;
 }
 
 .card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.card-top-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.card-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.card-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: rgba(6, 10, 20, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 6px;
+  padding: 3px 7px;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.shop-card.chosen-card .card-footer-bar {
+  background: rgba(35, 12, 48, 0.9);
+  border-color: rgba(244, 114, 182, 0.5);
+}
+
+.card-name-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
 }
 
 .card-name {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 900;
   color: #ffffff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   white-space: nowrap;
-  letter-spacing: -0.2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.3px;
+  min-width: 0;
 }
 
 .card-star-tag {
-  font-size: 11px;
+  font-size: 10.5px;
   color: #fbbf24;
-  margin-left: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .card-pool-tag {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
-  color: #94a3b8;
-  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.35);
-  padding: 0.5px 4px;
+  padding: 1px 5px;
   border-radius: 4px;
-  margin-left: 4px;
-  letter-spacing: -0.3px;
-  display: inline-block;
-  vertical-align: middle;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .card-cost {
   font-size: 12px;
   font-weight: 900;
   color: #fbbf24;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.card-traits {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  margin-top: 0;
+}
+
+.trait-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: #f1f5f9;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+  padding: 1.5px 6px;
+  letter-spacing: -0.2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.trait-pill.chosen-trait {
+  font-size: 11px;
+  font-weight: 900;
+  color: #fef08a;
+  background: linear-gradient(135deg, rgba(219, 39, 119, 0.72), rgba(180, 83, 9, 0.78));
+  border: 1px solid #fde047;
+  box-shadow: 0 0 8px rgba(244, 114, 182, 0.55);
+  text-shadow: 0 0 6px rgba(250, 204, 21, 0.85);
 }
 
 .card-center {
@@ -3702,3 +3799,556 @@ body {
   z-index: 10;
 }
 
+
+
+/* ============================================================================
+   TFT 시즌 4: 운명 (Fates) v4.0 프리미엄 그래픽 & HUD 업그레이드
+   ============================================================================ */
+
+/* 1. 60FPS 실시간 전투 VFX 캔버스 오버레이 */
+.combat-vfx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 38;
+}
+
+/* 2. 성소 아레나 & 육각 타일 3D 비주얼 강화 (평소에도 은은하게 빛나는 이오니아 석조 육각 타일) */
+.board-grid-wrapper {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.08) 0%, rgba(15, 23, 42, 0.25) 55%, rgba(5, 8, 18, 0.65) 100%),
+    linear-gradient(180deg, rgba(88, 28, 135, 0.14) 0%, rgba(15, 23, 42, 0.08) 50%, rgba(14, 116, 144, 0.14) 100%) !important;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(251, 191, 36, 0.18) !important;
+}
+
+.hex-cell, .board-cell {
+  position: relative;
+}
+
+.hex-cell::before, .board-cell::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.045) 0%, rgba(15, 23, 42, 0.18) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.12);
+  box-shadow: inset 0 0 8px rgba(244, 114, 182, 0.05);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+
+.board-cell.player-cell::before {
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.075) 0%, rgba(15, 23, 42, 0.22) 100%);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.18);
+}
+
+.board-cell.enemy-cell::before {
+  background: linear-gradient(160deg, rgba(244, 114, 182, 0.065) 0%, rgba(15, 23, 42, 0.24) 100%);
+  box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.14);
+}
+
+.board-grid.placing-mode .board-cell.player-cell::before {
+  background: linear-gradient(160deg, rgba(251, 191, 36, 0.16) 0%, rgba(56, 189, 248, 0.14) 100%);
+  box-shadow: inset 0 0 12px rgba(251, 191, 36, 0.35);
+}
+
+.board-cell.player-cell:hover::before,
+.board-cell.drag-over::before {
+  background: linear-gradient(160deg, rgba(244, 114, 182, 0.28) 0%, rgba(251, 191, 36, 0.26) 100%) !important;
+  box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.65), 0 0 14px rgba(244, 114, 182, 0.45) !important;
+  transform: scale(1.03);
+}
+
+/* 3. 정통 TFT 체력바 200HP/1000HP 눈금 & 선택받은 자 영혼의 꽃 오라 */
+.unit-hp-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.unit-hp-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(var(--hp-seg, 25%) - 1px),
+    rgba(0, 0, 0, 0.58) calc(var(--hp-seg, 25%) - 1px),
+    rgba(0, 0, 0, 0.58) var(--hp-seg, 25%)
+  );
+  z-index: 3;
+}
+
+.unit-token.chosen {
+  box-shadow:
+    0 0 0 2.5px #f472b6,
+    0 0 18px rgba(244, 114, 182, 0.85),
+    0 0 30px rgba(251, 191, 36, 0.45) !important;
+}
+
+.unit-token.chosen::after {
+  content: "🏮";
+  position: absolute;
+  top: -22px;
+  right: -8px;
+  font-size: 13px;
+  filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.95));
+  pointer-events: none;
+  animation: chosenLanternFloat 2s ease-in-out infinite;
+  z-index: 12;
+}
+
+@keyframes chosenLanternFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.1); }
+}
+
+/* 4. 골드 + 연승/연패 스트릭 배지 */
+.gold-and-streak-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -0.2px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  cursor: help;
+  white-space: nowrap;
+}
+
+.streak-badge.win {
+  background: linear-gradient(135deg, rgba(234, 88, 12, 0.9), rgba(245, 158, 11, 0.88));
+  border-color: #fde047;
+  color: #fffbeb;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+}
+
+.streak-badge.loss {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.88), rgba(56, 189, 248, 0.82));
+  border-color: #93c5fd;
+  color: #eff6ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+/* 5. 실시간 전투 딜량 미터기 (TFT 공식 스타일: 우측 상단 토글, 보드/벤치와 겹침 없음) */
+.damage-meter-panel {
+  position: absolute;
+  top: 54px;
+  right: 14px;
+  width: 196px;
+  background: rgba(10, 15, 28, 0.94);
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
+  border-radius: 12px;
+  padding: 8px;
+  z-index: 62;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  transition: width 0.2s ease, opacity 0.2s ease;
+  user-select: none;
+}
+
+.damage-meter-panel.collapsed {
+  width: auto;
+  padding: 5px 8px;
+}
+
+.damage-meter-panel.collapsed .damage-meter-tabs,
+.damage-meter-panel.collapsed .damage-meter-list {
+  display: none;
+}
+
+.damage-meter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.damage-meter-tabs {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+}
+
+.dm-tab {
+  flex: 1;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.dm-tab:hover {
+  color: #f8fafc;
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.dm-tab.active {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.85), rgba(245, 158, 11, 0.75));
+  color: #fffbeb;
+  border-color: #fde047;
+}
+
+.dm-collapse-btn {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 6px;
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dm-collapse-btn:hover {
+  background: rgba(245, 158, 11, 0.25);
+}
+
+.damage-meter-list {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.dm-empty {
+  font-size: 11px;
+  color: #64748b;
+  text-align: center;
+  padding: 10px 4px;
+}
+
+.dm-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dm-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #fbbf24;
+  flex-shrink: 0;
+}
+
+.dm-bar-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dm-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.dm-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dm-val {
+  color: #fde047;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+
+.dm-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  overflow: hidden;
+  display: flex;
+}
+
+.dm-seg-phys { background: linear-gradient(90deg, #ea580c, #fb923c); height: 100%; }
+.dm-seg-magic { background: linear-gradient(90deg, #2563eb, #38bdf8); height: 100%; }
+.dm-seg-true { background: linear-gradient(90deg, #e2e8f0, #ffffff); height: 100%; }
+.dm-seg-taken { background: linear-gradient(90deg, #b91c1c, #f87171); height: 100%; }
+.dm-seg-heal { background: linear-gradient(90deg, #059669, #34d399); height: 100%; }
+
+/* 6. 시너지 상세 호버 툴팁 */
+.trait-tooltip {
+  position: fixed;
+  z-index: 9500;
+  width: 270px;
+  background: rgba(10, 14, 26, 0.96);
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  border-radius: 12px;
+  padding: 12px 13px;
+  color: #f1f5f9;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.82), 0 0 20px rgba(244, 114, 182, 0.16);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+.tt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.tt-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #fde047;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tt-count {
+  font-size: 12px;
+  font-weight: 900;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.tt-desc {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.tt-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 9px;
+}
+
+.tt-tier-row {
+  font-size: 11px;
+  color: #64748b;
+  display: flex;
+  gap: 6px;
+  line-height: 1.35;
+}
+
+.tt-tier-row.active {
+  color: #fef08a;
+  font-weight: 800;
+}
+
+.tt-tier-badge {
+  min-width: 22px;
+  text-align: center;
+  border-radius: 4px;
+  background: rgba(51, 65, 85, 0.7);
+  color: #94a3b8;
+  font-weight: 900;
+  padding: 0 4px;
+}
+
+.tt-tier-row.active .tt-tier-badge {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  color: #fffbeb;
+}
+
+.tt-champs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.tt-champ-chip {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid #475569;
+  opacity: 0.42;
+  filter: grayscale(0.7);
+}
+
+.tt-champ-chip.owned {
+  opacity: 1;
+  filter: none;
+  border-color: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+}
+
+.tt-champ-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 7. 챔피언 우클릭 상세 인스펙터 팝오버 */
+.champ-inspector {
+  position: fixed;
+  z-index: 9600;
+  width: 276px;
+  background: rgba(9, 13, 24, 0.97);
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  border-radius: 14px;
+  overflow: hidden;
+  color: #f8fafc;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.86), 0 0 24px rgba(244, 114, 182, 0.22);
+  backdrop-filter: blur(14px);
+}
+
+.ci-banner {
+  position: relative;
+  height: 82px;
+  background-size: cover;
+  background-position: center 22%;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px 12px;
+}
+
+.ci-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 13, 24, 0.15) 0%, rgba(9, 13, 24, 0.95) 100%);
+}
+
+.ci-banner-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.ci-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.ci-cost {
+  font-size: 13px;
+  font-weight: 900;
+  color: #fbbf24;
+}
+
+.ci-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 3;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #e2e8f0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ci-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ci-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ci-chosen-banner {
+  font-size: 11px;
+  font-weight: 900;
+  color: #fef08a;
+  background: linear-gradient(135deg, rgba(219, 39, 119, 0.45), rgba(217, 119, 6, 0.45));
+  border: 1px solid rgba(244, 114, 182, 0.7);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+.ci-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.ci-stat {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 6px;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ci-stat-label {
+  font-size: 9.5px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.ci-stat-val {
+  font-size: 12px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.ci-skill-box {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+
+.ci-skill-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: #38bdf8;
+  margin-bottom: 3px;
+}
+
+.ci-skill-desc {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.42;
+}
