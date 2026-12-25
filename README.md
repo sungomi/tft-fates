@@ -6,7 +6,7 @@
 별도의 복잡한 게임 엔진이나 무거운 라이브러리 없이, 브라우저만 있으면 즉시 실행하여 플레이할 수 있습니다.
 
 ### 🌐 온라인 바로 플레이하기
-👉 **[https://malaybearkiller.github.io/tft-fates/](https://malaybearkiller.github.io/tft-fates/)**
+👉 **[https://sungomi.github.io/tft-fates/](https://sungomi.github.io/tft-fates/)**
 
 ---
 
