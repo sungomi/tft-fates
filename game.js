@@ -1229,17 +1229,52 @@ class TFTGame {
     }
   }
 
-  // 전체 화면(플로팅 HUD 사이 공간)에 맞춰 성소 결투장을 화면 중앙에 확대/축소
+  // 전체 화면(플로팅 HUD 사이 공간)에 맞춰 결투장 + 좌측 레일 + 우측 순위표를 겹침 없이 자동 스케일링
   fitBoardToScreen() {
     const scaler = this.dom.boardScaler;
     const container = this.dom.boardContainer;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const footerEl = document.querySelector(".hud-bottom.floating-hud-bottom");
+    const combatDockEl = document.querySelector(".combat-command-dock");
+    const footerTop = footerEl ? footerEl.getBoundingClientRect().top : (vh - 170);
+    const leftStopY = combatDockEl ? Math.min(footerTop, combatDockEl.getBoundingClientRect().top) : (footerTop - 44);
+
+    // 1. 좌측 시너지 + 아이템 보관함 레일 (하단 전투 시작 도크와 절대 겹치지 않도록 자동 축소)
+    if (this.dom.synergyList) {
+      const leftPanel = this.dom.synergyList;
+      leftPanel.style.transform = "none";
+      const rect = leftPanel.getBoundingClientRect();
+      const naturalH = Math.max(rect.height, leftPanel.scrollHeight) || 640;
+      const topOffset = rect.top || 18;
+      const availLeftH = Math.max(200, leftStopY - topOffset - 8);
+      const leftScale = Math.min(1, Math.max(0.45, availLeftH / naturalH));
+      leftPanel.style.transformOrigin = "top left";
+      leftPanel.style.transform = leftScale < 0.995 ? `scale(${leftScale.toFixed(3)})` : "none";
+    }
+
+    // 2. 우측 8인 로비 순위표 (상단 설정/딜량 버튼과 하단 상점 사이 공간에 딱 맞게 자동 축소)
+    const sbPanel = document.getElementById("scoreboard-panel");
+    if (sbPanel) {
+      sbPanel.style.transform = "none";
+      const sbRect = sbPanel.getBoundingClientRect();
+      const naturalSbH = Math.max(sbRect.height, sbPanel.scrollHeight) || 520;
+      const sbTop = sbRect.top || 104;
+      const availRightH = Math.max(200, footerTop - sbTop - 10);
+      const rightScale = Math.min(1, Math.max(0.48, availRightH / naturalSbH));
+      sbPanel.style.transformOrigin = "top right";
+      sbPanel.style.transform = rightScale < 0.995 ? `scale(${rightScale.toFixed(3)})` : "none";
+    }
+
+    // 3. 중앙 아레나 보드 (상단 HUD, 하단 상점, 좌우 레일 사이 중앙 영역에 겹침 없이 맞춤)
     if (!scaler || !container) return;
-    const availW = Math.max(280, window.innerWidth - 260);
-    const availH = Math.max(240, window.innerHeight - 280);
-    const baseW = 790;
-    const baseH = 550;
+    const availW = Math.max(280, vw - 310);
+    const availH = Math.max(220, vh - 256);
+    const baseW = 810;
+    const baseH = 620;
     const s = Math.min(availW / baseW, availH / baseH);
-    const finalScale = Math.max(0.42, Math.min(1.25, s));
+    const finalScale = Math.max(0.38, Math.min(1.18, s));
     scaler.style.transform = `scale(${finalScale.toFixed(3)})`;
   }
 
