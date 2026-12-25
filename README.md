@@ -50,14 +50,14 @@
 ## 🚀 실행 방법
 
 ### 방법 1. 로컬 브라우저로 바로 열기 (가장 간단)
-Mac 터미널에서 다음 명령어를 입력하거나, Finder에서 `index.html` 파일을 더블클릭합니다:
+받은 폴더에서 다음 명령어를 입력하거나, Finder에서 `index.html` 파일을 더블클릭합니다:
 ```bash
-open /Users/jehee/Developer/tft-fates/index.html
+open index.html
 ```
 
 ### 방법 2. 파이썬 로컬 웹서버로 띄우기 (아래 명령)
 ```bash
-cd /Users/jehee/Developer/tft-fates
+cd tft-fates
 python3 -m http.server 8080
 ```
 브라우저에서 `http://localhost:8080` 으로 접속합니다.
